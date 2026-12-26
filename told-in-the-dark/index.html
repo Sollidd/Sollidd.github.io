@@ -17,14 +17,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button
 .shadow,#sub,#tasks,#card,#menu{text-shadow:0 0 3px #000,0 2px 0 #000}
 #tasks{position:fixed;left:max(16px,env(safe-area-inset-left));top:14px;font-size:16px;max-width:60vw;pointer-events:none}#tasks div+div{color:var(--dim);font-size:14px}
 #tasks.done div{text-decoration:line-through;opacity:.5}
-#sub{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);width:min(620px,58vw);text-align:center;font-size:18px;pointer-events:none;z-index:4}.tall #sub{width:86vw;bottom:36vh}
+#sub{position:fixed;left:160px;right:calc(27vw + 42px);margin:0 auto;max-width:620px;bottom:17vh;text-wrap:balance;text-align:center;font-size:18px;pointer-events:none;z-index:4}.hudoff #sub{left:12vw;right:12vw}.tall #use{max-width:56vw}.tall #sub{left:6vw;right:6vw;bottom:36vh}
 #dlg{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,88vw);padding:12px 18px 14px;background:rgba(6,5,5,.82);border:1px solid #6b6556;z-index:5;min-height:92px;cursor:pointer}
 #who{color:#d9b978;font-size:15px}#line{font-size:19px}#more{position:absolute;right:12px;bottom:6px;font-size:14px;color:var(--dim)}
 #card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 9vw;pointer-events:none;z-index:6}#cardA{font-size:44px;line-height:1.1}#cardB{font-size:20px;color:var(--ink);margin-top:8px;max-width:640px}#cardB.in{animation:in 1.1s}@keyframes in{from{opacity:0}}
 #dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:rgba(233,228,212,.5)}#dot.on{width:10px;height:10px;margin:-5px;background:none;border:2px solid var(--ink)}
 .b{position:fixed;border:1px solid rgba(233,228,212,.55);background:rgba(10,9,8,.42);touch-action:none;min-height:46px;min-width:46px}
 .b.on{background:rgba(233,228,212,.85);color:#111}
-#use{right:max(26px,env(safe-area-inset-right));bottom:112px;padding:14px 20px;font-size:18px;max-width:46vw;border-width:2px;background:rgba(10,9,8,.7)}
+#use{right:max(26px,env(safe-area-inset-right));bottom:112px;padding:14px 20px;font-size:18px;max-width:27vw;border-width:2px;background:rgba(10,9,8,.7)}
 body.strug #tasks,.strug #runb,.strug #crouch,.strug #torch,.strug #dot,.hid #dot{visibility:hidden}.strug #bar{bottom:96px}#use.mash{bottom:16px;right:50%;transform:translateX(50%);font-size:24px;padding:16px 28px;border-color:var(--red);background:rgba(120,16,10,.85)}
 #runb,#crouch,#torch{bottom:26px;width:72px;height:56px;font-size:14px}#runb{right:max(26px,env(safe-area-inset-right))}#crouch{right:calc(max(26px,env(safe-area-inset-right)) + 82px)}#torch{right:calc(max(26px,env(safe-area-inset-right)) + 164px)}
 #hold{right:max(26px,env(safe-area-inset-right));bottom:26px;padding:0 20px;height:66px;font-size:18px}
@@ -534,8 +534,8 @@ const MOOD={
  dusk:{amb:[.27,.2,.2],win:[.5,.26,.14],fog:[.25,.15,.15],fd:.026},
  day:{amb:[.36,.37,.36],win:[.62,.62,.55],fog:[.58,.62,.62],fd:.026},
  dawn:{amb:[.2,.23,.3],win:[.24,.3,.42],fog:[.3,.36,.45],fd:.035},
- night:{amb:[.082,.095,.145],win:[.1,.13,.22],fog:[.012,.016,.03],fd:.052},
- dark:{amb:[.05,.06,.095],win:[.06,.08,.15],fog:[.008,.011,.022],fd:.07}};
+ night:{amb:[.105,.12,.18],win:[.1,.13,.22],fog:[.012,.016,.03],fd:.052},
+ dark:{amb:[.06,.072,.112],win:[.06,.08,.15],fog:[.008,.011,.022],fd:.07}};
 function mood(n){const m=MOOD[n];U.uAmb.value.fromArray(m.amb);U.uFog.value.fromArray(m.fog);U.uFd.value=m.fd;winC=m.win;scene.background=new THREE.Color(...m.fog);relight=true;const out=n!='day'&&n!='dawn';lights.street.on=out;lights.porch.on=n=='night'}
 /* ---------- state, saving ---------- */
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -892,7 +892,7 @@ async function chDayTwo(){checkpoint(3);reset({mood:'day',lock:true,unp:1,open:[
 async function chNightTwo(){checkpoint(4);reset({mood:'dark',lock:true,unp:1,open:['living','my','mom','bath'],pol:1,shelf:1,at:[11.4,9.0,.2]});G.blackout=true;SND.loop('rain',true,.9);SND.loop('dread',true,.5);G.storm=true;ambT=5;await title('3:12 AM','The power went out.');bolt();await fade(0,1.4);G.lock=false;G.hasFlash=G.flash=true;G.canHide=true;pizza.position.set(4.75,.76,2.75);pizza.visible=true;
  onCaught=()=>jump(()=>chNightTwo(),null);G.free=SV.easy?2:1;G.phoneMsg='No dial tone while the power is out.';think('Flashlight. Breaker box. Two minutes and I\'m back in bed.',4);task('Reset the breaker in the basement');
  await until(()=>P.x>25);await wait(1.2);think('The shelf has been moved.',3);SU={};let looked=false;use('photos','Look at the wall',{nomark:1}).then(async()=>{looked=true;G.lock=true;shot([41.3,1.5,2.6,42.5,1.3,2.6],[41.8,1.35,2.5,42.5,1.25,2.4],{dur:6,fov:55});G.cine.flash=1;SND.play('low');await wait(1.4);await convo(['You','These are our photos. The missing box.'],['You',"That's me at the airport. That's yesterday."],['You',"That's me asleep."]);endCine();P.x=41.3;P.z=2.6;G.lock=false});
- await use('break','Reset breaker');delete SU.photos;G.stairBlock=true;SND.play('poweron');G.blackout=false;G.phoneMsg=null;for(const k of['base','crawl','hall','kitchen'])lights[k].on=true;relight=true;G.lock=true;await wait(.8);SND.play('creak',{x:30.8,z:2},4);shot([P.x,1.6,P.z,30.8,1.9,2],0,{dur:3,fov:60,fov2:44});await wait(2.2);endCine();P.yaw=Math.atan2(P.x-30.8,P.z-2);G.lock=false;task('HIDE');think('The basement door. Someone is on the stairs.',3);use('lockh','Hide in the locker').then(()=>hide(HS.find(h=>h.id=='lockh')));
+ await use('break','Reset breaker');delete SU.photos;G.stairBlock=true;SND.play('poweron');G.blackout=false;G.phoneMsg=null;for(const k of['base','crawl','hall','kitchen'])lights[k].on=true;relight=true;G.lock=true;await wait(.8);SND.play('creak',{x:30.8,z:2},4);shot([P.x,1.6,P.z,30.8,1.9,2],0,{dur:3,fov:60,fov2:44});await wait(2.2);endCine();P.yaw=Math.atan2(P.x-30.8,P.z-2);G.lock=false;task('HIDE');think('The basement door. Someone is on the stairs.',3);use('lockh','Hide in the locker').then(()=>{hide(HS.find(h=>h.id=='lockh'));task('Stay hidden','Hold your breath if he comes close')});
  SND.play('stair',{x:30.8,z:2},5);await wait(5.6);manAt(30.8,3.5,0);man.see=0;G.stairBlock=false;delete SU.lockh;G.danger=.5;let spotted=false;G.each=dt=>{if(!spotted&&man.on&&man.state!='chase'){if(canSee()){man.see+=dt*1.6;if(man.see>.8){spotted=true;G.hunt=true;man.state='chase';man.lost=0;man.lx=P.x;man.lz=P.z;SND.play('sting');task('RUN. Get to the phone upstairs')}}else man.see=Math.max(0,man.see-dt)}};
  const call=(async()=>{await until(()=>P.x<25&&!G.moving);if(!spotted)task('Call for help. The phone in the hall');await use('phone','Dial 911')})();
  (async()=>{await wait(1.2);SND.play('hum',{x:man.x,z:man.z},1.4);if(!spotted)await manGo(40.3,2.7,1.0);if(spotted)return;man.yaw=Math.PI/2;if(!spotted)task('Get upstairs. Quietly');await wait(15);if(!spotted&&!G.dead){spotted=true;G.hunt=true;man.state='roam';pickWP()}})();
