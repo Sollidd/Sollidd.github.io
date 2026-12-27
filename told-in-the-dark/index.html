@@ -252,8 +252,8 @@ function makeChar(o){const root=new THREE.Group(),sk='#'+o.skin,add=(par,G,x=0,y
 /* ---------- sound: all synthesised ---------- */
 /* one mix for the whole game, set by measuring every sound the way a phone speaker plays it (decibels) */
 const MIX={step:18,stair:7,open:11,creak:8,shut:9,slam:5,lock:6,click:5,box:10,tape:6,rustle:1,curtain:3,scrape:4,breath:7,gasp:9,inhale:9,exhale:5,pick:6,heart:3,snap:2,chain:1,thunder:4,hum:2,knock:2,flash:2,
- bell:-6,ring:-5,shower:-9,scream:2,sting:2,pop:-3,beat:-1,dial:-2,beep:-1,found:-2,power:0};
-const LMIX={rain:-13.5,static:-13,siren:-5,chase:-4,dread:-6,micro:-8,crickets:-4,room:-2,car:0};
+ bell:-10,ring:-10,shower:-9,scream:2,sting:-1,pop:-3,beat:-1,dial:-2,beep:-5,found:-6,power:0};
+const LMIX={rain:-13.5,static:-13,siren:-5,chase:0,dread:0,micro:0,crickets:0,wash:0,room:-2,car:0};
 /* a car heard from the passenger seat: uneven engine firing through a heavy body, tires on asphalt, a little wind, seams in the road */
 function carBuffer(c){const sr=c.sampleRate,sec=8,n=sr*sec|0,x=sr*.5|0,N=n+x,o=new Float32Array(N),T=6.28318,res=(f,q)=>{const r=Math.exp(-Math.PI*f/q/sr);return{a:2*r*Math.cos(T*f/sr),b:-r*r,g:1-r,y:0,z:0}},R1=res(82,3),R2=res(158,3.5),R3=res(330,3),hit=(R,v)=>{const y=R.a*R.y+R.b*R.z+v*R.g;R.z=R.y;R.y=y;return y};
  let next=0,cyl=0,br=0,l1=0,l2=0,w1=0,w2=0,th=0,tl=0;const cy=[1,.82,.95,.74],k1=1-Math.exp(-T*420/sr),k2=1-Math.exp(-T*70/sr),k3=1-Math.exp(-T*1500/sr),k4=1-Math.exp(-T*500/sr),seam=[.9,1.02,3.1,3.22,4.9,5.02,7.0,7.12].map(t=>t*sr|0);
@@ -264,11 +264,26 @@ function carBuffer(c){const sr=c.sampleRate,sec=8,n=sr*sec|0,x=sr*.5|0,N=n+x,o=n
   for(const s of seam)if(i==s)th=1;th*=1-9/sr;tl+=k1*(w*th-tl);
   o[i]=eng*.16+road*1.5+wind*.055+(tl*1.6+Math.sin(T*62*t)*th*th*.10)}
  const b=c.createBuffer(1,n,sr),d=b.getChannelData(0);let pk=0;for(let i=0;i<n;i++){let v=o[i];if(i<x){const k=i/x;v=v*Math.sqrt(k)+o[n+i]*Math.sqrt(1-k)}d[i]=v;pk=Math.max(pk,Math.abs(v))}for(let i=0;i<n;i++)d[i]*=.5/pk;return b}
+/* build a seamless loop from a function of time */
+function loopBuffer(c,sec,peak,make){const sr=24000,n=sr*sec|0,x=sr*.4|0,f=make(sr,sec),o=new Float32Array(n+x);for(let i=0;i<n+x;i++)o[i]=f(i/sr,i);const b=c.createBuffer(1,n,sr),d=b.getChannelData(0);let pk=1e-6;for(let i=0;i<n;i++){let v=o[i];if(i<x){const k=i/x;v=v*Math.sqrt(k)+o[n+i]*Math.sqrt(1-k)}d[i]=v;pk=Math.max(pk,Math.abs(v))}for(let i=0;i<n;i++)d[i]*=peak/pk;return b}
+const lowp=(sr,f)=>{const k=1-Math.exp(-6.283*f/sr);let y=0;return v=>y+=k*(v-y)},wn=()=>Math.random()*2-1;
+const LOOPS={
+ /* a few crickets, far apart, each chirping in short bursts and then resting */
+ crickets:c=>loopBuffer(c,14,.5,(sr,sec)=>{const ev=[];for(const[f,a,gap]of[[4150,1,.95],[4420,.45,1.3],[3890,.3,1.7]]){let t=Math.random();while(t<sec+.4){const rest=Math.random()<.28;if(!rest)for(let k=0;k<3;k++)ev.push([t+k*.046,f*(1+(Math.random()-.5)*.012),a*(.7+Math.random()*.3)*(k==1?1:.75)]);t+=gap*(.8+Math.random()*.5)+(rest?1.4:0)}}ev.sort((p,q)=>p[0]-q[0]);let j=0;const on=[],l=lowp(sr,480),l2=lowp(sr,480),w=lowp(sr,5200);return t=>{while(j<ev.length&&ev[j][0]<=t)on.push(ev[j++]);let v=0;for(let i=on.length-1;i>=0;i--){const e=on[i],u=(t-e[0])/.03;if(u>=1){on.splice(i,1);continue}const h=Math.sin(3.1416*u);v+=Math.sin(6.2832*e[1]*(t-e[0]))*h*h*e[2]*.5}return w(v)+l2(l(wn()))*.9}}),
+ /* microwave: a small fan and a turntable */
+ micro:c=>loopBuffer(c,6,.5,(sr)=>{const a=lowp(sr,900),b=lowp(sr,160),d=lowp(sr,2600);return t=>{const n=a(wn());return(n-b(n))*(1+.16*Math.sin(6.2832*t*1.5)+.07*Math.sin(6.2832*t*11))+d(wn())*.02+.035*Math.sin(6.2832*100*t)}}),
+ /* washer: water slapping round a drum */
+ wash:c=>loopBuffer(c,7.2,.5,(sr)=>{const a=lowp(sr,620),b=lowp(sr,90),d=lowp(sr,2200),e=lowp(sr,900);let q=0;return t=>{const p=(t/1.2)%1,sl=Math.pow(Math.max(0,Math.sin(3.1416*p)),2.5),n=a(wn()),h=d(wn());if(p<.02)q=1;q*=1-10/sr;return(n-b(n))*(.25+sl)+(h-e(h))*sl*sl*.22+Math.sin(6.2832*54*t)*q*q*.12}}),
+ /* the chase: drums and breath, nothing that whines */
+ chase:c=>loopBuffer(c,3.6,.8,(sr)=>{const a=lowp(sr,900),b=lowp(sr,200),d=lowp(sr,2400),e=lowp(sr,700),st=.225,g=[1,0,.45,0,.8,0,.45,.35,1,0,.45,0,.8,.3,.6,.6];return t=>{const k=(t/st|0)%16,u=t%st,v=g[k],n=a(wn()),h=d(wn()),f=46+52*Math.exp(-u*34);let o=0;if(v){const E=Math.exp(-u*15)*v;o+=Math.sin(6.2832*f*u)*E*.9+(n-b(n))*Math.exp(-u*30)*v*1.5+Math.sin(6.2832*(170+90*Math.exp(-u*40))*u)*Math.exp(-u*26)*v*.3}const br=Math.pow(Math.max(0,Math.sin(6.2832*t/1.8)),2);return o+(h-e(h))*br*.16}}),
+ /* dread: a cold room breathing */
+ dread:c=>loopBuffer(c,10,.6,(sr,sec)=>{const a=lowp(sr,420),b=lowp(sr,120),d=lowp(sr,1100),e=lowp(sr,520),w=6.2832/sec;return t=>{const n=a(wn()),h=d(wn());return Math.sin(6.2832*43.5*t)*.16+Math.sin(6.2832*46.25*t)*.13+Math.sin(6.2832*87*t)*.05*(1+Math.sin(w*3*t))+(n-b(n))*(.55+.4*Math.sin(w*2*t))+(h-e(h))*.3*Math.pow(.5+.5*Math.sin(w*3*t+1),3)}})
+};
 const SND={ctx:null,vol:.9,loops:{},want:{},
  init(){if(this.ctx){this.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const c=this.ctx=new C();this.out=c.createGain();this.out.gain.value=this.vol;const k=c.createDynamicsCompressor();this.out.connect(k);k.connect(c.destination);
   const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=n;
   const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let h=0;h<2;h++){const q=ir.getChannelData(h);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2)}
-  this.rev=c.createConvolver();this.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.35;this.rev.connect(rg);rg.connect(this.out);for(const k in this.want)this.loop(k,true,this.want[k])}catch(e){this.ctx=null}},
+  this.rev=c.createConvolver();this.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.35;this.rev.connect(rg);rg.connect(this.out);for(const k in this.want)this.loop(k,true,this.want[k]);/* get the rest ready one at a time, while nothing is happening */Object.keys(LOOPS).forEach((k,i)=>setTimeout(()=>{this.bufs=this.bufs||{};if(this.ctx&&!this.bufs[k])this.bufs[k]=LOOPS[k](this.ctx)},500+i*350));setTimeout(()=>{if(this.ctx&&!this.car)this.car=carBuffer(this.ctx)},300)}catch(e){this.ctx=null}},
  set(v){this.vol=v;if(this.ctx)this.out.gain.value=v},
  /* output node placed in the world */
  at(p,g=1,wet=.5){const c=this.ctx,G=c.createGain();let v=g,pan=0;if(p){const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);v=g/(1+d*d*.045);if((p.x>25)!==(P.x>25))v=g*.12;const a=Math.atan2(dx,dz)-(P.yaw+Math.PI);pan=-Math.sin(a)*Math.min(1,d/2)*.8;if(d>1.5&&blocked(p.x,p.z,P.x,P.z))v*=.5}
@@ -287,13 +302,13 @@ const SND={ctx:null,vol:.9,loops:{},want:{},
   case'box':N(o,500,1,t,.18,.7,'lowpass');N(o,1500,2,t+.05,.12,.18);break;
   case'tape':N(o,2600,2,t,.35,.4,'bandpass',1200);N(o,800,1,t+.4,.3,.35);break;
   case'rustle':for(let i=0;i<4;i++)N(o,3200,1,t+i*.09,.1,.14,'highpass');break;
-  case'beep':for(let i=0;i<4;i++)T(o,1980,t+i*.55,.3,.12,'square');break;
+  case'beep':for(let i=0;i<4;i++)T(o,1980,t+i*.55,.28,.14,'sine');break;
   case'ring':for(let k=0;k<2;k++)for(let i=0;i<14;i++)T(o,i&1?1180:1420,t+k*.0+i*.055,.09,.22,'triangle');break;
   case'bell':T(o,660,t,1.1,.3);T(o,1320,t,.7,.1);T(o,520,t+.5,1.5,.3);T(o,1040,t+.5,.9,.1);break;
   case'knock':for(let i=0;i<3;i++){N(o,380,2,t+i*.36,.09,2,'lowpass');T(o,130,t+i*.36,.09,.9)}break;
   case'dead':T(o,480,t,.35,.1);T(o,620,t,.35,.1);T(o,480,t+.7,.35,.1);T(o,620,t+.7,.35,.1);break;
   case'flash':N(o,5000,1,t,.06,.8,'highpass');T(o,3000,t+.05,1.4,.05,'sine',9000);N(o,900,2,t+.35,.5,.25);break;
-  case'sting':for(const f of[92,97.5,184,277,293,554])T(o,f,t,2.4,.13,'sawtooth',f*.97);N(o,500,.6,t,1.6,.5,'lowpass',90);break;
+  case'sting':{const c=this.ctx,q=c.createBiquadFilter();q.type='lowpass';q.frequency.setValueAtTime(1500,t);q.frequency.exponentialRampToValueAtTime(260,t+1.6);q.connect(o);for(const f of[92,97.5,184,277,293])T(q,f,t,1.9,.15,'sawtooth',f*.97)}N(o,1300,.7,t,.16,.8);N(o,500,.6,t,1.6,.5,'lowpass',90);break;
   case'low':T(o,49,t,3.4,.7,'sine',38,.4);T(o,52,t,3.4,.35,'triangle',40,.5);N(o,140,.8,t,2.6,.5,'lowpass');break;
   case'scream':for(const f of[440,466,622,659,932,1318])T(o,f*1.6,t,1.3,.16,'sawtooth',f*.8);N(o,1800,.5,t,1.1,1.6,'bandpass',300);T(o,60,t,1.2,1.4,'square',34);break;
   case'power':T(o,120,t,1.3,.45,'sawtooth',22);N(o,2000,2,t,.06,.8);break;
@@ -321,14 +336,11 @@ const SND={ctx:null,vol:.9,loops:{},want:{},
   const g=c.createGain();g.gain.value=0;g.connect(this.out);const osc=(f,v,ty='sine',det=0)=>{const s=c.createOscillator(),G=c.createGain();s.type=ty;s.frequency.value=f;s.detune.value=det;G.gain.value=v;s.connect(G);G.connect(g);s.start();return[s,G]};
   const nz=(f,q,v,ty='lowpass')=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),G=c.createGain();s.buffer=this.nb;s.loop=true;b.type=ty;b.frequency.value=f;b.Q.value=q;G.gain.value=v;s.connect(b);b.connect(G);G.connect(g);s.start();return[b,G]};
   const lfo=(p,f,d)=>{const s=c.createOscillator(),G=c.createGain();s.frequency.value=f;G.gain.value=d;s.connect(G);G.connect(p);s.start()};let b=1;
-  if(n=='room'){const[f,G]=nz(170,.6,.22);lfo(G.gain,.07,.08);osc(60,.018);osc(120,.008)}
-  if(n=='dread'){osc(43.6,.2);osc(46.2,.16);const[,G]=osc(87,.045,'sawtooth',-8);lfo(G.gain,.13,.035);const[f]=nz(260,3,.16,'bandpass');lfo(f.frequency,.05,120)}
-  if(n=='chase'){osc(55,.13,'sawtooth');osc(58.3,.13,'sawtooth');const[,G]=osc(110,.1,'square');lfo(G.gain,4.4,.1);const[,H]=osc(466,.02,'sawtooth');lfo(H.gain,2.2,.02);osc(493,.014,'sawtooth')}
-  if(n=='crickets'){const[,G]=osc(4300,.012);lfo(G.gain,17,.012);const[,H]=osc(3900,.007);lfo(H.gain,13,.008);nz(500,.5,.05)}
+  if(n=='room'){const[f,G]=nz(170,.6,.2);lfo(G.gain,.07,.07)}
+  if(LOOPS[n]){const s=c.createBufferSource();this.bufs=this.bufs||{};s.buffer=this.bufs[n]=this.bufs[n]||LOOPS[n](c);s.loop=true;s.connect(g);s.start();b={crickets:.085,micro:.05,wash:.065,chase:.75,dread:.12}[n]}
   if(n=='rain'){nz(1400,.3,.17,'highpass');nz(500,.4,.3)}
   if(n=='static'){nz(2500,.4,.16,'highpass')}
   if(n=='car'){const s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=this.car=this.car||carBuffer(c);s.loop=true;f.type='lowpass';f.frequency.value=1100;s.connect(f);f.connect(g);s.start();b=.27}
-  if(n=='micro'){osc(120,.05,'square');nz(400,1,.12)}
   if(n=='siren'){const[s]=osc(760,.09,'triangle');lfo(s.frequency,.45,280)}
   b*=Math.pow(10,(LMIX[n]||0)/20);L[n]={g,b};g.gain.setTargetAtTime(vol*b,c.currentTime,.8)},
  quiet(){this.want={};for(const k in this.loops)this.loop(k,false)}
@@ -557,7 +569,7 @@ function tickScripts(){for(let i=waiters.length-1;i>=0;i--){const w=waiters[i];i
 let dlg=null,subT=0;
 function talk(who,text){return new Promise(r=>{$('sub').textContent='';dlg={who,text,n:0,r,t:0};$('dlg').hidden=false;$('who').textContent=who;$('line').textContent=''})}
 async function convo(...L){for(const[w,t]of L)await talk(w,t);$('dlg').hidden=true}
-function tickDlg(dt){if(!dlg)return;dlg.t+=dt;const n=Math.min(dlg.text.length,dlg.t*42|0);if(n!=dlg.n){dlg.n=n;$('line').textContent=dlg.text.slice(0,n);if(n%4==0&&SND.ctx)SND.tone(SND.out,dlg.who=='You'?190:dlg.who=='Mom'?250:140,SND.ctx.currentTime,.03,.025,'square')}$('more').style.opacity=n>=dlg.text.length?1:0}
+function tickDlg(dt){if(!dlg)return;dlg.t+=dt;const n=Math.min(dlg.text.length,dlg.t*42|0);if(n!=dlg.n){dlg.n=n;$('line').textContent=dlg.text.slice(0,n);if(n%4==0&&SND.ctx)SND.tone(SND.out,dlg.who=='You'?190:dlg.who=='Mom'?250:140,SND.ctx.currentTime,.03,.03,'triangle')}$('more').style.opacity=n>=dlg.text.length?1:0}
 function advance(){if(!dlg)return false;if(dlg.t<.15)return true;if(dlg.n<dlg.text.length){dlg.t=99;return true}const r=dlg.r;dlg=null;$('dlg').hidden=true;r();return true}
 const think=(t,d)=>{$('sub').textContent=t;subT=d||1.8+t.length*.055};
 let TK=[];function task(...a){$('tasks').classList.remove('done');TK=a.filter(Boolean);$('tasks').innerHTML='';for(const t of TK){const d=document.createElement('div');d.textContent=t;$('tasks').appendChild(d)}}
@@ -884,8 +896,8 @@ async function chDayTwo(){checkpoint(3);reset({mood:'day',lock:true,unp:1,open:[
  task('Answer the phone');let on=true;(async()=>{while(on){SND.play('ring',{x:10.9,z:5.9},1.6);await wait(2.6)}})();await use('phone','Answer');on=false;phone.visible=true;
  G.lock=true;shot([10.2,1.45,5.1,10.95,1.0,5.95],[10.3,1.42,5.05,10.95,1.02,5.95],{dur:12,fov:50});phone.position.y=.98;phone.rotation.z=.5;hand.visible=true;
  await convo(['Mom',"There you are! Did you sleep? How's the house?"],['You','Loud. Is the TV on a timer or something?'],['Mom','That TV? It barely has buttons.'],['Mom',"Could you run my work clothes through the wash? The basket's in my room. Washer's in the basement."],['You','I thought the light was broken.'],['Mom','It fixed itself. How are the family photos? Did they survive the move?']);await wait(.8);await convo(['You',"There wasn't a box of photos, Mom."],['Mom','Sure there was. I carried it in myself.']);phone.position.y=.785;phone.rotation.z=0;hand.visible=false;endCine();G.lock=false;doors.base.locked=false;
- task('Get the laundry from Mom\'s room');basket.position.set(10.6,0,.6);basket.visible=true;await use('basket','Pick up laundry');carry(basket,-.6,-.7,1);task('Take it down to the washer');lights.base.on=true;relight=true;await use('put_wash','Start the wash');drop(basket);SND.loop('micro',true,1.2);await wait(1);think('The lid was already warm.',3);await wait(3.4);
- SND.play('scrape',{x:38.6,z:2.6},1.6);await wait(1.7);task('Go back upstairs');think('...Pipes.');await until(()=>P.x<25);SND.loop('micro',false);
+ task('Get the laundry from Mom\'s room');basket.position.set(10.6,0,.6);basket.visible=true;await use('basket','Pick up laundry');carry(basket,-.6,-.7,1);task('Take it down to the washer');lights.base.on=true;relight=true;await use('put_wash','Start the wash');drop(basket);SND.loop('wash',true,1);await wait(1);think('The lid was already warm.',3);await wait(3.4);
+ SND.play('scrape',{x:38.6,z:2.6},1.6);await wait(1.7);task('Go back upstairs');think('...Pipes.');await until(()=>P.x<25);SND.loop('wash',false);
  task('Brush your teeth');await use('sink','Brush teeth');SND.play('shower');G.lock=true;await wait(1.8);G.lock=false;think('My toothbrush was wet.',3);await wait(3);task('Order something. Anything but ice');await use('phone','Order pizza');SND.play('dial');G.lock=true;await fade(1,1);await wait(1.6);mood('dusk');for(const k of['entry','living','hall'])lights[k].on=true;relight=true;SND.loop('crickets',true,.5);await fade(0,1.2);G.lock=false;task('Wait for the pizza');await wait(5);SND.play('bell',{x:7.2,z:11},1.4);task('Answer the door');await use('frontlock','Open the door');
  G.lock=true;pguy.at(7.25,12.05,Math.PI,.1);doors.front.set(1);pizza.visible=true;pizza.held=pguy.holdBox=true;lights.porch.on=true;relight=true;shot([7.2,1.6,9.75,7.25,1.5,12],[7.22,1.58,10.2,7.25,1.4,12],{dur:12,fov:44});await wait(.6);
  await convo(['Pizza guy','Large, half olive?'],['You',"That's me. What do I owe you?"],['Pizza guy',"Nah, you're good. Your dad got it."],['You','...My dad?'],['Pizza guy','Yeah. Guy at the side window. Handed me a twenty and put his finger up like, shh.'],['Pizza guy','Figured it was a surprise.']);await wait(1.6);await convo(['You',"My dad doesn't live here."],['Pizza guy','...Okay. Uh. Have a good night?']);
