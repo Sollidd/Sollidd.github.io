@@ -1,73 +1,137 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Block by Sollidd</title>
-<meta name="description" content="Pixel games made by Sollidd. Every floor is a different one. Free to play in your browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100c24">
-<meta property="og:title" content="The Block by Sollidd"><meta property="og:description" content="Pixel games. Every floor is a different one."><meta property="og:type" content="website"><meta property="og:image" content="https://sollidd.github.io/art/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="art/ceo.webp?v=2">
+<meta name="description" content="Free pixel games made by Sollidd. Open one and play, right in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0716">
+<meta property="og:title" content="The Block by Sollidd"><meta property="og:description" content="Free pixel games, right in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://sollidd.github.io/"><meta property="og:image" content="https://sollidd.github.io/art/share.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/mark.png?v=3"><link rel="apple-touch-icon" href="art/touch.png?v=3">
+<link rel="preload" href="art/logo.webp?v=3" as="image"><link rel="preload" href="art/jersey.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Jersey 10";src:url(art/jersey.woff2);font-display:swap}
-:root{color-scheme:dark;--ink:#17101f;--sky:#100c24;--brick:#1d1828;--seam:#130f1c;--text:#f4ecd4;--soft:#b3a9c4;--lamp:#ffd23e;--neon:#ff4d9a;--shaft:48px}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html{background:var(--sky);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font:400 24px/1.18 "Jersey 10",system-ui,sans-serif;color:var(--text);overflow-x:hidden}a{color:inherit}h1,h2{font-weight:400;line-height:.86;text-wrap:balance}
-canvas{display:block;width:100%;image-rendering:pixelated}
-#lift{position:fixed;z-index:5;left:0;top:0;bottom:0;width:var(--shaft);background:#0d0a16;border-right:3px solid #3a3448;display:flex;flex-direction:column;justify-content:space-around;padding:10px 0 max(10px,env(safe-area-inset-bottom))}
-#lift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#2a2536}
-#lift a{position:relative;display:grid;place-items:center;height:44px;text-decoration:none;font-size:24px;color:var(--soft)}#lift a::before{content:"";position:absolute;z-index:-1;inset:6px 7px;background:#1f1a2c;box-shadow:inset 0 0 0 2px #3a3448}#lift a[href="#b"]{color:var(--neon)}
-#car{position:absolute;left:4px;top:0;width:38px;height:44px;border:3px solid var(--lamp);background:var(--lamp) url(art/ceo.webp?v=2) center bottom/36px no-repeat;image-rendering:pixelated;pointer-events:none;transition:transform .45s cubic-bezier(.3,.8,.3,1);will-change:transform}
-main{margin-left:var(--shaft)}
-.walls{background:var(--brick);background-image:linear-gradient(var(--seam) 2px,transparent 2px);background-size:100% 16px}
-#r{background:var(--sky)}#r .sign{border-top:6px solid #6d6a78;box-shadow:inset 0 4px #3f3b4d}
-.sign{padding:22px 20px 34px;display:grid;gap:12px;justify-items:start;align-content:center}
-h1{font-size:clamp(68px,21vw,112px)}h2{font-size:clamp(52px,15vw,76px)}.sign p{max-width:25em;color:#ddd3e6}.sign .note{color:var(--soft);font-size:21px}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
-.go{display:inline-block;min-height:52px;padding:9px 24px 13px;font-size:29px;line-height:1.05;text-decoration:none;background:var(--lamp);color:#241804;box-shadow:inset 0 3px #fff0a8,inset 0 -5px #c48a16,0 0 0 3px var(--ink)}.go:active{transform:translateY(2px);box-shadow:inset 0 3px #fff0a8,inset 0 -2px #c48a16,0 0 0 3px var(--ink)}
-.go.dim{background:#2d2640;color:var(--text);box-shadow:inset 0 3px #4d4366,inset 0 -5px #1c172a,0 0 0 3px var(--ink)}
-.floor{border-top:8px solid #3a3448;box-shadow:inset 0 5px #0d0a16}.floor .room{border-bottom:5px solid #0d0a16;overflow:hidden}
-#b{border-top-color:#1c1826;--brick:#0b0a11;--seam:#07060b}#b h2{color:#ece6d6}#b .go{background:#d8402c;color:#fff4e6;box-shadow:inset 0 3px #ff8a6a,inset 0 -5px #8c2216,0 0 0 3px #000}#b .sign p{color:#b9b6c2}#b .sign .note{color:#8f8c9b}#b canvas{touch-action:pan-y;cursor:none}
-footer{background:#07060b;color:#8f8c9b;font-size:21px;padding:22px 20px 40px}footer a{display:inline-block;padding:8px 0}
-:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
-@media (min-width:900px){:root{--shaft:72px}#car{left:9px;width:52px;height:52px;background-size:48px}#lift a{height:52px;font-size:30px}.floor{display:grid;grid-template-columns:560px minmax(0,1fr);max-width:1120px;margin-inline:auto}.floor .room{border-bottom:0;border-right:5px solid #0d0a16}.sign{padding:30px 48px}#r .sign{justify-items:center;text-align:center;padding-bottom:56px}body{font-size:27px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#car{transition:none}}
+@font-face{font-family:Jersey;src:url(art/jersey.woff2);font-display:swap}
+@font-face{font-family:Hanken;src:url(art/hanken.woff2);font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--ink:#0b0716;--deep:#130c25;--line:#2c2146;--text:#f6f0ff;--soft:#b9adcf;--gold:#ffcf3a;--pink:#ff4d9a;--red:#ff5a43;--edge:clamp(20px,5vw,72px);--cut:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink);scroll-behavior:smooth;scroll-padding-top:60px;-webkit-text-size-adjust:100%}
+body{font:450 18px/1.55 Hanken,system-ui,sans-serif;color:var(--text);overflow-x:hidden}
+a{color:inherit}img{display:block}
+h1,h2,h3{font-family:Jersey,system-ui,sans-serif;font-weight:400;line-height:.9;text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+
+#bar{position:fixed;z-index:9;inset:0 0 auto;display:flex;align-items:center;gap:6px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) calc(var(--edge) - 12px) 0;transition:background-color .25s}
+#bar.on{background:#0b0716;box-shadow:0 1px var(--line)}
+#bar a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600;font-size:16px}
+#bar .home{margin-right:auto;font:400 27px/1 Jersey,sans-serif;gap:10px}#bar .home img{height:32px;width:auto;image-rendering:pixelated}
+
+#r{position:relative;text-align:center;padding-bottom:clamp(48px,8vw,88px);background:linear-gradient(#0b0716,#0b0716)}
+#stage{display:block;width:100%;height:min(58svh,560px);image-rendering:pixelated;touch-action:pan-y;cursor:grab}#stage:active{cursor:grabbing}
+.intro{position:relative;padding:22px var(--edge) 0;display:grid;justify-items:center;gap:14px}
+h1{font-size:clamp(72px,19vw,132px)}
+.intro p{max-width:27em;font-size:clamp(18px,1.6vw,21px);color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:2px 28px 6px;font:400 28px/1 Jersey,sans-serif;text-decoration:none;color:#1d0f02;background:var(--hue,var(--gold));box-shadow:inset 0 -6px rgba(60,10,0,.28),inset 0 3px rgba(255,255,255,.5);clip-path:var(--cut)}
+.go:hover{filter:brightness(1.08)}.go:active{padding-block:5px 3px;box-shadow:inset 0 -3px rgba(60,10,0,.28)}
+.go:focus-visible{outline:0;box-shadow:inset 0 0 0 4px #fff}
+.go.dim{color:var(--text);background:#2a1d48;box-shadow:inset 0 -6px rgba(0,0,0,.3),inset 0 3px rgba(255,255,255,.12)}.go.dim:focus-visible{box-shadow:inset 0 0 0 4px #fff}
+
+.game{position:relative;overflow:hidden;background:var(--bg)}
+.art{position:relative;height:min(78vw,430px);overflow:hidden}
+.art i{position:absolute;inset:0;background:var(--pic) var(--at,50%) 50%/cover no-repeat;image-rendering:pixelated}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,var(--bg))}
+.game .txt{position:relative;padding:0 var(--edge) 60px;margin-top:-34px;display:grid;justify-items:start;gap:14px}
+h2{font-size:clamp(58px,15vw,104px)}
+.game p{max-width:30em}.game .note{font-size:16px;color:var(--soft)}
+.game .go{margin-top:4px}
+#f2{--bg:#140b2b;--pic:url(art/takeover.webp?v=3);--at:44%;--hue:var(--gold)}
+#f1{--bg:#07080c;--pic:url(art/told0.webp?v=3);--at:82%;--hue:#e9dfc6}
+#f1 .art b{position:absolute;inset:0;background:url(art/told1.webp?v=3) var(--at) 50%/cover no-repeat;opacity:0;animation:there 13s steps(1) infinite}
+#f1 .art u{position:absolute;inset:0;background:#030408;opacity:0;animation:blink 13s steps(1) infinite}
+@keyframes there{0%,56%{opacity:0}57%,82%{opacity:1}83%,100%{opacity:0}}
+@keyframes blink{0%,55%{opacity:0}55.4%{opacity:.8}56%{opacity:.3}56.6%{opacity:.9}57.6%,81.6%{opacity:0}82%{opacity:.85}83.4%,100%{opacity:0}}
+#b{--bg:#090a12;--pic:url(art/quiet.webp?v=3);--at:88%;--hue:var(--red)}
+#b .art{touch-action:pan-y}#b .art i:first-child{filter:brightness(.3) saturate(.7)}
+#b .beam{-webkit-mask:radial-gradient(circle var(--rad,120px) at var(--x,62%) var(--y,62%),#000 55%,rgba(0,0,0,.55) 75%,transparent);mask:radial-gradient(circle var(--rad,120px) at var(--x,62%) var(--y,62%),#000 55%,rgba(0,0,0,.55) 75%,transparent);filter:brightness(1.35)}
+
+#about{position:relative;background:var(--deep);--bg:var(--deep);--pic:url(art/cast.webp?v=3);--at:50%}
+#about .art{height:min(56vw,360px)}
+.lead{padding:0 var(--edge);margin-top:-20px;position:relative;display:grid;gap:18px;max-width:1240px;margin-inline:auto}
+.lead p{font-size:clamp(20px,2.1vw,26px);line-height:1.45;max-width:29em}
+.plan{list-style:none;padding:36px var(--edge) 72px;max-width:1240px;margin-inline:auto;display:grid}
+.plan li{display:grid;gap:6px;padding:22px 0;border-top:2px solid var(--line)}
+h3{font-size:34px;color:var(--gold)}.plan p{color:var(--soft);max-width:34em}.plan a{color:var(--text);text-underline-offset:4px;display:inline-block;padding:4px 0}
+footer{padding:28px var(--edge) calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;font-size:16px;color:var(--soft);border-top:2px solid var(--line)}footer a{padding:10px 0}
+
+@media (min-width:860px){
+ #stage{height:max(440px,60svh)}
+ h1{font-size:104px}
+ .intro{padding-top:14px;gap:10px}
+ .game{display:grid;min-height:min(86svh,720px);align-items:center}
+ .game .art{position:absolute;inset:0;height:auto}
+ .game .art::after{background:linear-gradient(90deg,var(--bg) 8%,transparent 62%),linear-gradient(transparent 78%,var(--bg))}
+ .game .txt{margin:0;padding-block:72px;max-width:calc(var(--edge) + 34rem);gap:18px}
+ .game p{font-size:20px}.game .note{font-size:17px}
+ #f2{--at:0%}#f2 .art i{left:30%}#f2 .art::after{background:linear-gradient(90deg,var(--bg) 30%,transparent 58%),linear-gradient(transparent 80%,var(--bg))}
+ #b{--rad:210px}
+ #about .art{height:min(40vw,520px)}
+ .plan li{grid-template-columns:minmax(200px,1fr) 2fr;align-items:baseline;gap:32px;padding:26px 0}h3{font-size:42px}.plan p{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#f1 .art b,#f1 .art u{animation:none}}
 </style></head><body>
-<nav id="lift" aria-label="Floors"><a href="#r" aria-label="Roof">R</a><a href="#f3" aria-label="Floor 3, empty for now">3</a><a href="#f2" aria-label="Floor 2, Takeover">2</a><a href="#f1" aria-label="Floor 1, Told in the Dark">1</a><a href="#b" aria-label="Basement, Quiet Hours">B</a><i id="car"></i></nav>
+<nav id="bar" aria-label="Main"><a class="home" href="#r"><img src="art/mark.png?v=3" alt="" width="24" height="32">The Block</a><a href="#games">Games</a><a href="#about">About</a></nav>
 <main>
-<header id="r"><div class="room"><canvas data-room="roof" role="img" aria-label="The Sollidd crew on a rooftop at sunset under a pink neon Sollidd sign"></canvas></div>
-<div class="sign walls"><h1>The Block</h1><p>Pixel games, all made by Sollidd. Every floor is a different one.</p><div class="row"><a class="go" href="https://sollidd.github.io/takeover/">Play Takeover</a><a class="go dim" href="#b">Go to the basement</a></div></div></header>
-<section class="floor walls" id="f3"><div class="room"><canvas data-room="next" role="img" aria-label="An empty floor with a forklift and boxes"></canvas></div><div class="sign"><h2>Empty, for now</h2><p>The next game moves in here. After that, we keep building up.</p></div></section>
-<section class="floor walls" id="f2"><div class="room"><canvas data-room="takeover" role="img" aria-label="The CEO's garage, with drums, speakers and the crew"></canvas></div><div class="sign"><h2>Takeover</h2><p>Somebody shut off all the music in the city. Get your crew together and take it back, one block at a time.</p><a class="go" href="https://sollidd.github.io/takeover/">Play free</a><p class="note">Plays in your browser. Nothing to download.</p></div></section>
-<section class="floor walls" id="f1"><div class="room"><canvas data-room="told" role="img" aria-label="A small house at night with one lit window. Sometimes somebody is standing in it."></canvas></div><div class="sign"><h2>Told in the Dark</h2><p>Mom just bought a house and left you alone in it for three nights. It isn't as empty as she thinks.</p><a class="go" href="told-in-the-dark/index.html">Play free</a><p class="note">First-person horror with loud scares and flashing lights. Best with headphones and the phone sideways.</p></div></section>
-<section class="floor walls" id="b"><div class="room"><canvas data-room="basement" role="img" aria-label="A dark basement. Masked hunters stand where the flashlight lands."></canvas></div><div class="sign"><h2>Quiet Hours</h2><p>After ten at night, nobody makes a sound. Sneak past the hunters and bring your little brother home.</p><a class="go" href="quiet-hours/index.html">Play free</a><p class="note">A horror game for your browser. Your finger is the flashlight up there.</p></div></section>
-<footer>© 2026 Sollidd. All rights reserved.</footer>
+<header id="r"><canvas id="stage" role="img" aria-label="The word Sollidd in big 3D block letters, built like city buildings, with the crew standing in front of it at night"></canvas>
+<div class="intro"><h1>The Block</h1><p>Free pixel games, all made by Sollidd. Open one and play, right in your browser.</p><div class="row"><a class="go" href="https://sollidd.github.io/takeover/">Play Takeover</a><a class="go dim" href="#games">See all games</a></div></div></header>
+<div id="games">
+<section class="game" id="f2"><div class="art"><i></i></div><div class="txt"><h2>Takeover</h2><p>Somebody shut off all the music in the city. Get your crew together and take it back, one block at a time.</p><a class="go" href="https://sollidd.github.io/takeover/" aria-label="Play Takeover free">Play free</a><p class="note">Fighting, puzzles and bosses. Nothing to download.</p></div></section>
+<section class="game" id="f1"><div class="art"><i></i><b></b><u></u></div><div class="txt"><h2>Told in the Dark</h2><p>Mom just bought a house and left you alone in it for three nights. It isn't as empty as she thinks.</p><a class="go" href="told-in-the-dark/index.html" aria-label="Play Told in the Dark free">Play free</a><p class="note">First-person horror with loud scares and flashing lights. Best with headphones and the phone sideways.</p></div></section>
+<section class="game" id="b"><div class="art"><i></i><i class="beam"></i></div><div class="txt"><h2>Quiet Hours</h2><p>After ten at night, nobody makes a sound. Sneak past the hunters and bring your little brother home.</p><a class="go" href="quiet-hours/index.html" aria-label="Play Quiet Hours free">Play free</a><p class="note">Stealth horror. Move the light across the picture to see who's out there.</p></div></section>
+</div>
+<section id="about"><div class="art"><i></i></div>
+<div class="lead"><h2>About Sollidd</h2><p>We make free pixel games you can play right in your browser. That's only the start. The goal is to grow into mobile apps and multiplayer games, built around what people actually want to play.</p></div>
+<ul class="plan">
+<li><h3>Mobile apps</h3><p>We want our games on your phone as real apps, not only in the browser.</p></li>
+<li><h3>Multiplayer</h3><p>Games you can play with your friends, and against them.</p></li>
+<li><h3>What you want</h3><p>What people ask for decides what we work on. Tell us in the comments on YouTube. <a href="https://www.youtube.com/@solliddstudio" rel="noopener">Sollidd Studio on YouTube</a></p></li>
+<li><h3>Minimal ads</h3><p>We keep ads to a minimum. They're only there to support development.</p></li>
+</ul></section>
+<footer><span>© 2026 Sollidd. All rights reserved.</span><a href="https://www.youtube.com/@solliddstudio" rel="noopener">YouTube</a></footer>
 </main>
 <script>
 const CREW = {"q":[[0,0,25,69,-11,-60],[26,0,25,68,-11,-59],[52,0,24,69,-10,-60],[77,0,25,69,-11,-60],[103,0,24,67,-12,-58],[128,0,24,68,-12,-57],[153,0,24,67,-12,-56],[178,0,24,67,-12,-57],[203,0,25,67,-12,-58],[229,0,25,68,-12,-58],[255,0,25,68,-12,-58],[281,0,25,68,-12,-58],[307,0,34,57,-15,-41],[342,0,39,75,-15,-62],[382,0,40,85,-15,-74],[423,0,40,84,-15,-73],[464,0,33,73,-12,-65],[498,0,23,69,-11,-59],[522,0,23,68,-11,-57],[546,0,23,68,-11,-59],[570,0,23,68,-11,-57],[594,0,23,69,-11,-58],[618,0,24,68,-12,-56],[643,0,24,69,-12,-57],[668,0,24,68,-12,-56],[693,0,23,69,-11,-58],[717,0,24,66,-11,-55],[742,0,25,67,-12,-56],[768,0,25,66,-12,-55],[794,0,27,63,-14,-38],[822,0,27,81,-14,-59],[850,0,27,85,-14,-63],[878,0,27,81,-14,-59],[906,0,27,85,-14,-63],[934,0,27,83,-14,-61],[962,0,27,71,-12,-59],[990,0,26,72,-11,-61],[0,86,27,72,-12,-60],[28,86,28,70,-13,-61],[57,86,27,71,-12,-59],[85,86,34,77,-19,-56],[120,86,26,72,-11,-61],[147,86,36,73,-12,-57],[184,86,27,71,-12,-59],[212,86,33,70,-12,-52],[246,86,32,79,-18,-69],[279,86,28,70,-13,-61],[308,86,35,82,-17,-70],[344,86,40,80,-19,-71],[385,86,54,62,-19,-64],[440,86,35,54,-18,-52],[476,86,39,62,-21,-54],[516,86,53,77,-34,-65],[570,86,26,70,-13,-60],[597,86,26,70,-13,-60],[624,86,26,70,-13,-60],[651,86,26,70,-13,-60],[678,86,30,64,-15,-56],[709,86,30,67,-14,-56],[740,86,30,69,-13,-56],[771,86,30,67,-14,-56],[802,86,30,64,-15,-56],[833,86,29,66,-16,-55],[863,86,29,69,-17,-56],[893,86,29,67,-16,-56],[923,86,30,54,-13,-34],[954,86,38,63,-21,-55],[993,86,28,65,-16,-58],[0,169,36,54,-17,-49],[37,169,33,61,-14,-55],[71,169,30,69,-12,-61],[102,169,37,62,-19,-53],[140,169,26,49,-13,-21],[167,169,25,78,-12,-58],[193,169,25,79,-12,-57],[219,169,25,79,-12,-58],[245,169,25,77,-12,-58],[271,169,36,71,-12,-54],[308,169,35,65,-11,-48],[344,169,38,73,-9,-60],[383,169,38,80,-9,-64],[422,169,38,80,-9,-65],[461,169,38,73,-9,-61],[500,169,36,64,-12,-48],[537,169,37,69,-12,-53],[575,169,41,67,-12,-50],[617,169,32,72,-13,-58],[650,169,42,68,-16,-61],[693,169,54,70,-29,-59],[748,169,41,66,-29,-53],[790,169,32,69,-19,-53],[823,169,42,53,-26,-39],[866,169,54,54,-25,-39],[921,169,23,63,-12,-56],[945,169,23,65,-12,-57],[969,169,23,63,-12,-56],[993,169,23,64,-12,-56],[0,250,17,50,-9,-45],[18,250,17,50,-9,-45],[36,250,17,50,-9,-45],[54,250,17,50,-9,-45],[72,250,42,75,-14,-54],[115,250,21,66,-10,-57],[137,250,21,66,-10,-57],[159,250,21,66,-10,-57],[181,250,21,67,-10,-58],[203,250,22,66,-11,-57],[226,250,21,66,-10,-57],[248,250,22,66,-11,-57],[271,250,22,67,-11,-58],[294,250,25,69,-12,-59],[320,250,25,69,-12,-59],[346,250,25,68,-12,-59],[372,250,25,69,-12,-60],[398,250,25,70,-12,-60],[424,250,25,69,-12,-59],[450,250,25,69,-12,-59],[476,250,25,69,-12,-60],[502,250,27,69,-13,-60],[530,250,26,69,-12,-59],[557,250,26,69,-12,-60],[584,250,26,69,-12,-60],[611,250,27,70,-13,-60],[639,250,27,69,-13,-59],[667,250,27,69,-13,-60],[695,250,27,70,-13,-61],[723,250,21,66,-10,-57],[745,250,21,65,-10,-56],[767,250,21,66,-10,-57],[789,250,21,66,-10,-57],[811,250,21,66,-10,-57],[833,250,21,65,-10,-56],[855,250,21,66,-10,-57],[877,250,21,67,-10,-58],[899,250,24,70,-11,-61],[924,250,24,69,-11,-60],[949,250,23,70,-11,-61],[973,250,23,70,-11,-61],[997,250,24,70,-11,-61],[0,326,24,69,-11,-60],[25,326,23,70,-11,-61],[49,326,23,70,-11,-61],[73,326,24,70,-11,-61],[98,326,24,69,-11,-60],[123,326,23,70,-11,-61],[147,326,23,70,-11,-61],[171,326,36,93,-17,-81],[208,326,36,93,-17,-81],[245,326,36,93,-17,-81],[282,326,36,94,-17,-82],[319,326,26,70,-13,-60],[346,326,26,70,-13,-60],[373,326,26,70,-13,-60],[400,326,26,70,-13,-60]],"a":{"ceo.idle":[0,1,2,3],"ceo.fun":[4,5,6,7,8,9,10,11],"ceo.special":[12,13,14,15,16],"danny.idle":[17,18,19,20],"danny.fun":[21,22,23,24,25,26,27,28],"danny.special":[29,30,31,32,33,34],"kickback.idle":[35,36,37,38],"kickback.fun":[39,40,41,42,43,44,45,46],"kickback.special":[47,48,49,50,51,52],"beatbreaka.idle":[53,54,55,56],"beatbreaka.fun":[57,58,59,60,61,62,63,64],"beatbreaka.special":[65,66,67,68,69,70,71,72],"darkslide.idle":[73,74,75,76],"darkslide.fun":[77,78,79,80,81,82,83,84],"darkslide.special":[85,86,87,88,89,90,91,92],"danny.back":[93,94,95,96],"miles.back":[97,98,99,100],"ceo.bike":[101],"gran.idle":[102,103,104,105],"gran.talk":[106,107,108,109],"sipho.idle":[110,111,112,113],"sipho.talk":[114,115,116,117],"mo.idle":[118,119,120,121],"mo.talk":[122,123,124,125],"lerato.idle":[126,127,128,129],"lerato.talk":[130,131,132,133],"listener.idle":[134,135,136,137],"stalker.idle":[138,139,140,141],"watcher.idle":[142,143,144,145],"warden.idle":[146,147,148,149],"casey.idle":[150,151,152,153]}};
-// Who stands where on each floor: [who, what they do, x, y], in picture squares.
-const ROOMS = {
-  roof: { at: 750, who: [['ceo','idle',750,505],['danny','fun',672,478],['kickback','fun',828,478],['beatbreaka','idle',604,512],['darkslide','fun',900,512]] },
-  takeover: { at: 262, who: [['ceo','bike',214,318],['kickback','fun',112,392],['beatbreaka','idle',330,388],['danny','idle',150,206]] },
-  told: { at: 345, who: [] },
-  next: { at: 340, who: [['mo','talk',292,338]] },
-  basement: { at: 330, dark: 1, who: [['casey','idle',112,262],['listener','idle',232,226],['warden','idle',330,312],['stalker','idle',448,214],['watcher','idle',540,322]] }
-};
-const FPS = { idle: 3.4, talk: 3, fun: 8, back: 3.4, bike: 1, special: 11 }, still = matchMedia('(prefers-reduced-motion:reduce)').matches, pic = n => { const i = new Image(); i.src = `art/${n}.webp?v=2`; i.onload = () => kick = 1; return i; }, ok = i => i.complete && i.naturalWidth;
-let kick = 1; const crew = pic('crew'), on = pic('sign1'), off = pic('sign0'), told = pic('told1'), t0 = performance.now(), views = [];
-for (const c of document.querySelectorAll('canvas')) { const n = c.dataset.room, R = ROOMS[n], v = { c, n, R, g: c.getContext('2d'), im: null, seen: n === 'roof', act: {}, px: null }; views.push(v); if (v.seen) v.im = pic(n);
-  const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * c.width + v.x0, (e.clientY - b.top) / b.height * c.height + (v.y0 || 0)]; };
-  if (R.dark) { c.addEventListener('pointermove', e => { v.px = at(e); v.pt = performance.now(); }); c.addEventListener('pointerdown', e => { v.px = at(e); v.pt = performance.now(); }); c.addEventListener('touchmove', e => { v.px = at(e.touches[0]); v.pt = performance.now(); }, { passive: true }); }
-  else c.addEventListener('click', e => { const [x, y] = at(e); const h = R.who.findIndex(w => Math.abs(w[2] - x) < 22 && y < w[3] + 6 && y > w[3] - 78); if (h >= 0 && CREW.a[R.who[h][0] + '.special']) v.act[h] = performance.now(); }); }
-const io = new IntersectionObserver(L => { for (const e of L) { const v = views.find(q => q.c === e.target); v.seen = e.isIntersecting; if (v.seen && !v.im) v.im = pic(v.n === 'told' ? 'told0' : v.n); } kick = 1; }, { rootMargin: '300px 0px' }); views.forEach(v => io.observe(v.c));
-const night = document.createElement('canvas');
-function draw(v, now) { const { c, g, im, R } = v; if (!im || !ok(im)) return; const T = (now - t0) / 1000, d = devicePixelRatio || 1, cw = c.parentElement.clientWidth; if (!cw) return; const s = Math.max(1, Math.ceil(cw * d / (v.n === 'roof' ? 1500 : im.naturalWidth)), v.n === 'roof' ? Math.round(cw * d / (cw < 760 ? 520 : 1250)) : 0), w = Math.min(im.naturalWidth, Math.ceil(cw * d / s)), top = v.n === 'roof' && cw < 760 ? 44 : 0, h = im.naturalHeight - top; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.height = h * cw / w + 'px'; } v.x0 = Math.max(0, Math.min(im.naturalWidth - w, Math.round(R.at - w / 2)));
-  v.y0 = top; g.setTransform(1, 0, 0, 1, -v.x0, -top); g.drawImage(im, 0, 0);
-  if (v.n === 'told' && ok(told) && !still) { const k = T % 11; if (k > 6.2 && k < 9.4) g.drawImage(told, 0, 0); if (k > 6 && k < 6.25 || k > 9.35 && k < 9.6) { g.fillStyle = 'rgba(4,5,12,.72)'; g.fillRect(168, 174, 142, 82); } }
-  if (v.n === 'roof' && ok(on) && ok(off)) { const lit = still || T > 1.5 || (T > .5 && Math.sin(T * 47) + Math.sin(T * 23) > .1), dip = !still && T > 4 && (T % 9) < .16; g.drawImage(lit && !dip ? on : off, 510, 64); }
-  if (ok(crew)) for (const [i, [k, a, x, y]] of [...R.who.entries()].sort((p, q) => p[1][3] - q[1][3])) { let F = CREW.a[k + '.' + a], f = Math.floor(still ? 0 : T * FPS[a] + i * 1.7) % F.length; if (v.act[i]) { const S = CREW.a[k + '.special'], n = Math.floor((now - v.act[i]) / 1000 * FPS.special); if (n < S.length * (S.length > 6 ? 1 : 2)) { F = S; f = n % S.length; } else delete v.act[i]; } const q = CREW.q[F[f]]; g.fillStyle = 'rgba(8,6,18,.42)'; g.beginPath(); g.ellipse(x, y - 1, a === 'bike' ? 30 : 16, 5, 0, 0, 7); g.fill(); g.drawImage(crew, q[0], q[1], q[2], q[3], x + q[4], y + q[5], q[2], q[3]); }
-  if (R.dark) { night.width = w; night.height = h; const n = night.getContext('2d'); n.fillStyle = 'rgba(4,4,10,.965)'; n.fillRect(0, 0, w, h); n.globalCompositeOperation = 'destination-out'; const P = v.px && now - v.pt < 4000 ? v.px : [v.x0 + w * (.5 + (still ? 0 : .3 * Math.sin(T * .55))), 225 + (still ? 0 : 40 * Math.sin(T * .9))]; v.lx = v.lx === undefined ? P[0] : v.lx + (P[0] - v.lx) * .35; v.ly = v.ly === undefined ? P[1] : v.ly + (P[1] - v.ly) * .35; const lx = Math.round(v.lx - v.x0), ly = Math.round(v.ly); for (const [r, al] of [[112, .35], [96, .45], [76, .6], [52, .7]]) { n.globalAlpha = al * (still ? 1 : .94 + .06 * Math.sin(T * 31)); n.beginPath(); n.arc(lx, ly, r, 0, 7); n.fill(); } n.globalAlpha = 1; n.globalCompositeOperation = 'source-over'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ffd9a0'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.drawImage(night, 0, 0); }
+const WHO = [['darkslide','fun'],['danny','fun'],['ceo','idle'],['kickback','fun'],['beatbreaka','idle']], FPS = { idle: 3.4, fun: 8, special: 11 };
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, pic = (n, after) => { const i = new Image(); i.onload = () => { i.ok = 1; dirty = 1; after && after(); }; i.src = `art/${n}.webp?v=3`; return i; };
+let dirty = 1; const LW = 360, LH = 119, LN = 17, far = pic('far'), near = pic('near'), crew = pic('crew'); let turn = null; const logo = pic('logo', () => { if (!still) turn = pic('turn'); });
+const cv = document.getElementById('stage'), g = cv.getContext('2d'), buf = document.createElement('canvas'), bg = buf.getContext('2d'), t0 = performance.now();
+let W = 0, H = 0, S = 1, seen = 1, yaw = 0, aim = null, aimT = -1e9, act = {}, spots = []; const stars = [];
+for (let i = 0, q = 9; i < 110; i++) { q = q * 16807 % 2147483647; const a = q / 2147483647; q = q * 16807 % 2147483647; stars.push([a, (q / 2147483647) ** 1.6, i % 7]); }
+function size() { const d = devicePixelRatio || 1, w = cv.clientWidth * d, h = cv.clientHeight * d; S = Math.max(1, Math.min(Math.floor(w / 348), Math.floor(h / 218))); if (w / S < LW - 10 && S > 1) S = Math.max(1, Math.floor(w / (LW - 10))); W = Math.round(w / S); H = Math.round(h / S); if (cv.width !== W || cv.height !== H) { cv.width = buf.width = W; cv.height = buf.height = H; } dirty = 1; }
+const SKY = [[11,7,22],[20,11,42],[34,16,66],[56,23,92],[88,33,112],[128,44,122],[174,58,118]];
+function strip(im, y, k) { const w = im.naturalWidth, x0 = Math.round((W - w) / 2 + yaw * k); for (let x = x0 - Math.ceil(x0 / w + 1) * w; x < W; x += w) if (x + w > 0) bg.drawImage(im, x, y - im.naturalHeight); }
+function draw(now) {
+  const T = still ? 0 : (now - t0) / 1000, gy = H - Math.min(92, Math.round(H * .3)); bg.setTransform(1, 0, 0, 1, 0, 0);
+  const n = SKY.length * 4; for (let i = 0; i < n; i++) { const f = i / (n - 1) * (SKY.length - 1), a = Math.floor(f), u = f - a, p = SKY[a], q = SKY[Math.min(a + 1, SKY.length - 1)], y = Math.floor(gy * i / n); bg.fillStyle = `rgb(${p.map((c, j) => Math.round(c + (q[j] - c) * u))})`; bg.fillRect(0, y, W, Math.ceil(gy / n) + 1); }
+  for (const [x, y, k] of stars) { if (!still && k < 2 && Math.sin(T * (1.3 + k) + x * 40) < -.3) continue; bg.fillStyle = k === 3 ? '#ffd7f0' : k > 4 ? '#8d7bc0' : '#fff'; bg.fillRect(Math.round(x * W), Math.round(y * gy * .62), 1, 1); }
+  if (far.ok) strip(far, gy, -7); if (near.ok) strip(near, gy, -15);
+  const lx = Math.round((W - LW) / 2), ly = gy - LH + 4; if (turn && turn.ok) { const f = Math.round((yaw + 1) / 2 * (LN - 1)); bg.drawImage(turn, 0, f * LH, LW, LH, lx, ly, LW, LH); } else if (logo.ok) bg.drawImage(logo, lx, ly);
+  // the street, wet enough to show the letters upside down
+  bg.fillStyle = '#0d0819'; bg.fillRect(0, gy, W, H - gy);
+  for (let y = 0; y < H - gy; y++) { const fade = 1 - y / (H - gy), k = .62 * fade * (y % 3 ? 1 : .7), dx = Math.round(Math.sin(y * .55 + T * 1.6) * (1 + y * .035)), sy = Math.round(gy - 2 - y * 1.35); if (sy < 0) break; bg.globalAlpha = k; bg.drawImage(buf, 0, sy, W, 1, dx, gy + y, W, 1); }
+  bg.globalAlpha = 1; bg.fillStyle = '#4a2f78'; bg.fillRect(0, gy, W, 1); bg.fillStyle = '#07040f'; bg.fillRect(0, gy + 1, W, 2);
+  spots = []; if (crew.ok) { const gap = Math.min(66, W / 5.6); WHO.forEach(([k, a], i) => { const x = Math.round(W / 2 + (i - 2) * gap), y = Math.min(H - 8, gy + 62) - Math.abs(i - 2) % 2 * 9 - (i === 2 ? 0 : 5); spots.push([x, y, i, k, a]); }); for (const [x, y, i, k, a] of [...spots].sort((p, q) => p[1] - q[1])) { let F = CREW.a[k + '.' + a], f = Math.floor(still ? 0 : T * FPS[a] + i * 1.7) % F.length; if (act[i] !== undefined) { const A = CREW.a[k + '.special'], m = Math.floor((now - act[i]) / 1000 * FPS.special); if (m < A.length * (A.length > 6 ? 1 : 2)) { F = A; f = m % A.length; } else delete act[i]; } const q = CREW.q[F[f]]; bg.fillStyle = 'rgba(4,2,10,.6)'; bg.beginPath(); bg.ellipse(x, y - 1, 15, 4, 0, 0, 7); bg.fill(); bg.drawImage(crew, q[0], q[1], q[2], q[3], x + q[4], y + q[5], q[2], q[3]); } }
+  const fh = Math.min(26, H - gy); for (let i = 0; i < fh; i += 2) { bg.fillStyle = `rgba(11,7,22,${(i / fh).toFixed(2)})`; bg.fillRect(0, H - fh + i, W, 2); }
+  g.drawImage(buf, 0, 0);
 }
-let last = 0; function loop(now) { requestAnimationFrame(loop); const fast = views.some(v => v.R.dark && v.seen); if (now - last < (fast ? 30 : 80) || still && !kick) return; last = now; kick = 0; for (const v of views) if (v.seen) draw(v, now); } requestAnimationFrame(loop); addEventListener('resize', () => { kick = 1; lift(); });
-// The lift follows you down the building.
-const stops = [...document.querySelectorAll('#lift a')], car = document.getElementById('car'); let here = -1;
-function lift() { const mid = innerHeight * .45, end = scrollY + innerHeight > document.documentElement.scrollHeight - 60; let k = 0; stops.forEach((a, i) => { if (document.querySelector(a.hash).getBoundingClientRect().top < mid) k = i; }); if (end) k = stops.length - 1; car.style.transform = `translateY(${stops[k].offsetTop + (stops[k].offsetHeight - car.offsetHeight) / 2}px)`; if (k !== here) { here = k; stops.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')); } }
-addEventListener('scroll', lift, { passive: true }); addEventListener('load', lift); lift();
+const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) { aim = Math.max(-1, Math.min(1, (at(e)[0] - .5) * 2.4)); aimT = performance.now(); } });
+cv.addEventListener('click', e => { const [x, y] = at(e), h = spots.filter(s => Math.abs(s[0] - x * W) < 20 && y * H < s[1] + 6 && y * H > s[1] - 74).pop(); if (h) act[h[2]] = performance.now(); });
+new IntersectionObserver(L => { seen = L[0].isIntersecting; }).observe(cv);
+let last = 0; function loop(now) { requestAnimationFrame(loop); if (!seen && !dirty || now - last < 45 || still && !dirty) return; const dt = Math.min(.1, (now - last) / 1000); last = now; dirty = 0; const goal = aim !== null && now - aimT < 1800 ? aim : still ? 0 : Math.sin((now - t0) / 1000 * .55) * .8; yaw += (goal - yaw) * Math.min(1, dt * 4); draw(now); }
+new ResizeObserver(size).observe(cv); size(); requestAnimationFrame(loop);
+// Quiet Hours: your finger holds the flashlight. Left alone, it looks around by itself.
+const dark = document.querySelector('#b .art'), beam = dark.querySelector('.beam'); let held = -1e9, lit = 0; const move = e => { const b = dark.getBoundingClientRect(); held = performance.now(); beam.style.setProperty('--x', (e.clientX - b.left).toFixed() + 'px'); beam.style.setProperty('--y', (e.clientY - b.top).toFixed() + 'px'); };
+document.getElementById('b').addEventListener('pointermove', move); dark.addEventListener('pointerdown', move); dark.addEventListener('touchmove', e => move(e.touches[0]), { passive: true });
+new IntersectionObserver(L => { lit = L[0].isIntersecting; }).observe(dark);
+if (!still) setInterval(() => { const n = performance.now(); if (!lit || document.hidden || n - held < 2500) return; const T = n / 1000, wide = innerWidth > 859; beam.style.setProperty('--x', ((wide ? 72 : 55) + (wide ? 17 : 30) * Math.sin(T * .6)).toFixed(1) + '%'); beam.style.setProperty('--y', (62 + 9 * Math.sin(T * 1.1)).toFixed(1) + '%'); }, 50);
+const bar = document.getElementById('bar'), top_ = () => bar.classList.toggle('on', scrollY > 40); addEventListener('scroll', top_, { passive: true }); top_();
 </script></body></html>
