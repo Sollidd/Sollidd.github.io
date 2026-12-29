@@ -190,6 +190,9 @@ tile('books',g=>{F(g,'#1a120b',0,0,128,128);for(let r=0;r<2;r++){let x=2;while(x
 tile('metal',g=>{F(g,'#b9bcba',0,0,128,128);for(let y=0;y<128;y+=2)F(g,`rgba(0,0,0,${R(0,.1)})`,0,y,128,1);stain(g,4,.07);speck(g,500,.08)});
 tile('curtain',g=>{F(g,'#b3a58c',0,0,128,128);for(let x=0;x<128;x++)F(g,`rgba(0,0,0,${.22+.2*Math.sin(x*.42)})`,x,0,1,128);speck(g,900,.08)});
 tile('note',g=>{F(g,'#e0d9a8',0,0,128,128);g.fillStyle='#23305c';for(let y=16;y<116;y+=13){let x=10;while(x<104){const w=R(6,18);g.fillRect(x,y+R(-1,1),w,3);x+=w+5}}});
+tile('note2',g=>{F(g,'#d9d2c0',0,0,128,128);speck(g,120,.08);g.fillStyle='#6e1410';g.font='bold 31px monospace';g.textAlign='center';[['WE ARE',-2],['OUT OF',3],['MILK.',-3]].forEach(([t,r],i)=>{g.save();g.translate(64+r,38+i*34);g.rotate(r*.02);g.fillText(t,0,0);g.fillText(t,1,1);g.restore()});g.textAlign='left'});
+tile('dinner',g=>{F(g,'#27457a',0,0,128,128);F(g,'#c8372c',0,0,128,34);g.fillStyle='#f4ead0';g.font='bold 25px monospace';g.textAlign='center';g.fillText('DINNER',64,26);g.textAlign='left';F(g,'#e8e0cc',14,46,100,66);F(g,'#7a4526',20,52,46,54);F(g,'#94552e',24,56,38,8);F(g,'#e9d9a0',72,52,36,24);F(g,'#5d8a3c',72,82,36,24);speck(g,160,.1)});
+tile('flyer',g=>{F(g,'#e9dfc6',0,0,128,128);F(g,'#b8291f',0,0,128,40);g.fillStyle='#fff3d6';g.font='bold 30px monospace';g.textAlign='center';g.fillText('PIZZA',64,31);g.textAlign='left';g.fillStyle='#4a3a2c';for(let y=52;y<112;y+=10){g.fillRect(12,y,R(40,66),3);g.fillRect(100,y,16,3)}F(g,'#b8291f',12,114,104,6)});
 tile('poster',g=>{F(g,'#1c2430',0,0,128,128);for(let i=0;i<9;i++)F(g,`rgba(210,${90+i*10},60,.75)`,24+i*4,86-i*7,80-i*8,7);g.fillStyle='#e5dcc0';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('LOW TIDE',64,116);speck(g,500,.1)});
 tile('hair',g=>{F(g,'#d0c8c0',0,0,128,128);for(let x=0;x<128;x+=2)F(g,`rgba(0,0,0,${R(0,.5)})`,x,0,2,128)});
 /* faces are painted at 64px, doubled */
@@ -459,8 +462,7 @@ S.box('grain',3.55,0,.42,2.9,.86,.6,{c:W1}).box('plain',3.55,.86,.44,2.95,.05,.6
 S.box('grain',2.5,1.5,.27,1.1,.75,.34,{c:W1}).box('grain',5.45,1.5,.27,.95,.75,.34,{c:W1}).box('metal',4,.88,.42,.6,.04,.42,{c:'#8d908e'}).box('plain',4,.905,.42,.5,.02,.32,{c:'#3b3d3c'}).box('metal',4,.92,.27,.04,.24,.04).box('metal',4,1.12,.35,.04,.04,.2);
 S.box('plain',5.45,0,.42,.72,.9,.64,{c:'#cfcabc'}).box('plain',5.45,.9,.4,.7,.02,.58,{c:'#1d1c1b'}).box('plain',5.45,.9,.14,.72,.22,.07,{c:'#cfcabc'}).box('plain',5.45,.25,.745,.54,.38,.02,{c:'#1a1917'}).box('metal',5.45,.7,.77,.56,.03,.03);solid(5.45,.42,.72,.66);
 S.box('plain',2.6,.91,.36,.52,.29,.36,{c:'#d3cfc4'});
-S.box('plain',.44,0,2.6,.66,1.75,.72,{c:'#d5d0c2',skip:'r'}).box('plain',.2,0,2.6,.1,1.7,.68,{c:'#8f9a9a'});solid(.44,2.6,.68,.76);
-for(const y of[.5,.85,1.2])S.box('metal',.44,y,2.6,.55,.02,.66,{c:'#d0d8d8'});
+solid(.44,2.6,.68,.76);
 S.box('grain',4.75,.7,2.75,1.25,.05,.85,{c:W2});for(const[x,z]of[[4.2,2.4],[5.3,2.4],[4.2,3.1],[5.3,3.1]])S.box('grain',x,0,z,.06,.7,.06,{c:W2});solid(4.75,2.75,1.2,.8,{low:1});
 const chair=(x,z,r)=>{const G=S;G.box('grain',x,.42,z,.42,.05,.42,{ry:r,c:W2});const cs=Math.cos(r),sn=Math.sin(r);for(const[a,b]of[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])G.box('grain',x+a*cs+b*sn,0,z-a*sn+b*cs,.04,b<0?.95:.42,.04,{ry:r,c:W2});G.box('grain',x-.18*sn,.68,z-.18*cs,.38,.22,.03,{ry:r,c:W2})};
 chair(4.75,2.05,0);chair(4.72,3.5,3.1);chair(5.62,2.8,-1.5);
@@ -537,10 +539,66 @@ door('front',7.25,11,'x',.95,'doorF',1,{noauto:1,name:'front door'});door('back'
 /* basement door is a facade: dark behind it */
 add(new Geo().box('plain',14.6,.005,5.4,.98,2.12,.9,{c:'#030303',skip:'l'}));
 add(new Geo().box('siding',14.62,-.05,5.4,1.06,2.32,1.14,{c:'#c9c6b4',skip:'l',s:.45}).box('roof',14.66,2.27,5.4,1.24,.09,1.36,{c:'#c8c8c8'}).box('grain',15.16,-.05,4.86,.05,2.32,.06,{c:'#cfc8b6'}).box('grain',15.16,-.05,5.94,.05,2.32,.06,{c:'#cfc8b6'}));solid(14.65,5.4,1.1,1.16);
-/* fridge */
-const fridge=new THREE.Group();fridge.position.set(.78,0,2.24);fridge.add(new Geo().box('plain',.02,.03,.36,.06,1.7,.71,{c:'#dcd7ca'}).box('metal',.07,.8,.62,.03,.4,.03).box('note',.056,1.2,.25,.005,.2,.16,{fit:1}).box('plain',.06,1.39,.25,.01,.03,.04,{c:'#b03028'}).mesh());scene.add(fridge);
-const fridgeGlow=add(new Geo().box('plain',.3,1.6,2.6,.1,.04,.2,{g:1,c:'#fff8d8'}));fridgeGlow.visible=false;
-const fridgeOpen=v=>{fridge.rotation.y=v?-1.9:0;fridgeGlow.visible=!!v;lights.fridge.on=!!v;relight=true};
+/* fridge: freezer on top, fridge below, and what is inside changes as the story goes on */
+const FM=mkMat(0),FC_='#d9d0b9',FD={};
+{const B=new Geo(),e={c:FC_};B.box('plain',.425,.05,2.6,.63,1.7,.72,{c:FC_,skip:'r'}).box('plain',.42,0,2.6,.58,.05,.66,{c:'#15130f'}).box('metal',.725,.012,2.6,.012,.05,.64,{c:'#4a4640'});
+ for(const z of[2.258,2.942])B.box('plain',.728,.05,z,.03,1.7,.036,e);for(const[y,h]of[[.05,.07],[1.25,.05],[1.715,.035]])B.box('plain',.727,y,2.6,.03,h,.66,e);
+ B.box('metal',.735,1.262,2.6,.02,.022,.66,{c:'#8f8a7c'}).box('plain',.2,1.75,2.6,.12,.03,.5,{c:'#8a8474'});add(B);
+ /* the lining and the shelves light up with the bulb */
+ const L=new Geo(),w={c:'#dfe6e2',skip:'r',g:.5};L.box('plain',.43,.12,2.6,.6,1.13,.645,w).box('plain',.43,1.3,2.6,.6,.415,.645,{c:'#d4e0e6',skip:'r',g:.45});
+ for(const y of[.5,.76,1.0])L.box('metal',.42,y,2.6,.52,.012,.636,{c:'#c4d6d6',g:.42}).box('plain',.684,y-.004,2.6,.014,.022,.636,{c:'#f0f4f0',g:.5});
+ for(const z of[2.44,2.76])L.box('plain',.42,.135,z,.5,.3,.3,{c:'#b9d0cc',g:.34}).box('plain',.676,.38,z,.014,.05,.16,{c:'#eef4f0',g:.5}).box('plain',.672,.15,z,.004,.2,.27,{c:z<2.6?'#7fa35c':'#b5604a',g:.3});
+ L.box('plain',.2,1.19,2.6,.1,.045,.16,{c:'#fff6d8',g:1});add(L,0,0,0,FM);
+ const hinge=(y0,h,z)=>{const g=new THREE.Group();g.position.set(.748,0,2.24);scene.add(g);const D=new Geo();D.box('plain',.026,y0,.36,.052,h,.715,{c:FC_}).box('plain',.055,y0+.012,.36,.008,h-.024,.69,{c:'#e3dbc6'}).box('plain',-.003,y0+.01,.36,.008,h-.02,.69,{c:'#3a3832'});
+  const[a,b]=z;D.box('metal',.09,a,.655,.018,b-a,.026,{c:'#c9c4b4'});for(const y of[a+.02,b-.04])D.box('metal',.072,y,.655,.034,.02,.024,{c:'#8f8a7c'});return{g,D,cur:0,t:0}};
+ const m=FD.main=hinge(.075,1.18,[.78,1.17]),f=FD.top=hinge(1.29,.455,[1.33,1.55]);
+ /* rust and dents, the list, a pizza menu */
+ m.D.box('plain',.0605,.09,.09,.002,.05,.1,{c:'#a8825a'}).box('plain',.0605,.1,.2,.002,.018,.07,{c:'#b89468'}).box('note',.0615,.92,.27,.004,.22,.17,{fit:1}).box('flyer',.0615,.52,.42,.003,.25,.19,{fit:1}).box('plain',.066,.75,.42,.01,.028,.028,{c:'#2f6f8f'});
+ m.D.loft('plain',[[1.165,.012,.01,.066,.27],[1.15,.012,.024,.066,.27],[1.118,.01,.006,.066,.27]],{c:'#c3271f',sides:6}).box('plain',.068,1.163,.27,.014,.01,.03,{c:'#4d8a3a'});f.D.box('metal',.061,1.675,.12,.006,.022,.11,{c:'#a9a492'});
+ for(const d of[m,f])d.g.add(d.D.mesh());
+ /* letter magnets. One of them does not stay where Mom put it */
+ const PX={W:'10101 10101 10101 11111 01010',E:'111 100 110 100 111',L:'100 100 100 100 111',C:'111 100 100 100 111',O:'111 101 101 101 111',M:'10001 11011 10101 10001 10001'},CL=['#c8372c','#2f7fb0','#d9a42a','#4d9a4a','#c8372c','#2f7fb0','#d9a42a'];
+ const word=lost=>{const q=new Geo();let z=.605;[...'WELCOME'].forEach((ch,i)=>{const R_=PX[ch].split(' '),W_=R_[0].length,u=.0125,gone=lost&&ch=='L',zz=gone?.52:z,yy=gone?1.315:1.6+(i%2?.006:-.004);R_.forEach((r,y)=>[...r].forEach((b,x)=>{if(b=='1')q.box('plain',.064,yy-y*u+(gone?.05:0),zz-x*u,.01,u*1.02,u*1.02,{c:CL[i]})}));z-=(W_+1.35)*u});const M_=q.mesh();f.g.add(M_);return M_};
+ FD.w0=word(false);FD.w1=word(true);
+{const q=new Geo().box('plain',-.012,1.305,.36,.01,.42,.655,{c:'#c9d6dc',g:.36}).box('plain',-.045,1.36,.36,.07,.012,.6,{c:'#8fa9ac',g:.32}).box('plain',-.08,1.38,.36,.01,.02,.6,{c:'#7d999e',g:.32}).box('plain',-.045,1.374,.25,.045,.13,.1,{c:'#d9a23a',g:.36}).box('plain',-.045,1.374,.42,.045,.1,.13,{c:'#7a4a8a',g:.36});f.g.add(q.mesh(FM))}
+ /* food. x across the depth, y the shelf, z along it */
+ const can=(G,x,y,z,c)=>{cyl(G,'plain',x,y,z,.032,.115,{c,g:.4,sides:7});cyl(G,'metal',x,y+.115,z,.026,.006,{c:'#c8c8c4',g:.4,sides:7})},tub=(G,x,y,z,w,h,c,lid)=>{G.box('plain',x,y,z,w,h,w*1.1,{c,g:.4});if(lid)G.box('plain',x,y+h,z,w+.012,.016,w*1.1+.012,{c:lid,g:.45})};
+ const bottle=(G,x,y,z,r,h,c,cap)=>{G.loft('plain',[[y+h,r*.42,r*.42,x,z],[y+h*.78,r*.45,r*.45,x,z],[y+h*.62,r,r,x,z],[y,r,r,x,z]],{c,g:.35,sides:7});cyl(G,'plain',x,y+h,z,r*.46,.022,{c:cap,g:.4,sides:7})};
+ const milk=(G,x,y,z,k)=>{const h=.2;G.box('plain',x,y,z,.095,h,.095,{c:'#aebfc6',g:.32});if(k>0)G.box('plain',x,y+.002,z,.0975,h*k,.0975,{c:'#f7f5ec',g:.5});G.loft('plain',[[y+h+.05,.02,.02,x,z],[y+h,.05,.05,x,z]],{c:'#aebfc6',g:.32,sides:4});cyl(G,'plain',x,y+h+.05,z,.022,.018,{c:'#2f63a8',g:.4,sides:7});G.box('plain',x+.049,y+.07,z,.002,.06,.06,{c:'#2f63a8',g:.4})};
+ const eggs_=(G,x,y,z,n)=>{G.box('card',x,y,z,.12,.045,.27,{c:'#b5a890',g:.35});for(let i=0;i<n;i++)G.loft('plain',[[y+.082,.006,.006,x-.028+(i%2)*.056,z-.105+(i>>1)*.042],[y+.06,.019,.019,x-.028+(i%2)*.056,z-.105+(i>>1)*.042],[y+.04,.02,.02,x-.028+(i%2)*.056,z-.105+(i>>1)*.042]],{c:'#ead2b4',g:.42,sides:6})};
+ const fork=(G,x,y,z)=>G.box('metal',x,y,z,.008,.15,.012,{c:'#d5d8d8',g:.35}).box('metal',x,y+.13,z,.006,.045,.026,{c:'#d5d8d8',g:.35});
+ FD.st=[0,1,2,3].map(k=>{const G=new Geo(),D=new Geo(),F_=new Geo();
+  /* door racks */
+  for(const y of[.2,.56,.88])D.box('plain',-.055,y,.36,.1,.012,.62,{c:'#8fa9ac',g:.34}).box('plain',-.103,y+.03,.36,.01,.022,.62,{c:'#7d999e',g:.34}).box('plain',-.055,y,.052,.1,.052,.01,{c:'#8fa9ac',g:.32}).box('plain',-.055,y,.668,.1,.052,.01,{c:'#8fa9ac',g:.32});
+  D.box('plain',-.012,.09,.36,.01,1.14,.655,{c:'#cfdad6',g:.36});
+  bottle(D,-.055,.892,.16,.027,.17,'#a8231b','#f0ece0');bottle(D,-.055,.892,.25,.024,.15,'#d8a522','#f0ece0');if(k<3)bottle(D,-.055,.892,.42,.026,.16,'#3d5a34','#c8b46a');
+  if(k<2)bottle(D,-.055,.572,.3,.04,.24,'#d9852a','#f0ece0');if(k==0)bottle(D,-.055,.572,.42,.04,.24,'#8a2a3a','#f0ece0');D.box('plain',-.055,.572,.55,.05,.09,.07,{c:'#e3c454',g:.4});
+  if(k<3)milk(D,-.055,.212,.52,[.86,.8,.42][k]);
+  /* top shelf */
+  if(k==0){for(let i=0;i<6;i++)can(G,.6-(i%2)*.09,1.013,2.36+(i>>1)*.075,'#b32a24')}else if(k==1)for(let i=0;i<4;i++)can(G,.6-(i%2)*.09,1.013,2.36+(i>>1)*.075,'#b32a24');else if(k==2)for(let i=0;i<2;i++)can(G,.6,1.013,2.36+i*.09,'#b32a24');else{G.loft('plain',[[1.075,.03,.034,.6,2.42],[1.013,.034,.03,.6,2.4]],{c:'#8f201b',g:.35,sides:6})}
+  if(k<3)eggs_(G,.56,1.013,2.74,[12,11,7][k]);else eggs_(G,.56,1.013,2.74,0);
+  /* middle: leftovers */
+  tub(G,.56,.773,2.4,.17,.085,'#c9d8dc',k<2?'#3f7a9c':0);if(k==0)tub(G,.55,.874,2.41,.13,.06,'#d8c8a0','#b8443a');if(k>=2){G.box('plain',.56,.86,2.4,.15,.004,.165,{c:k==2?'#8a4a26':'#4a3a2c',g:.35});fork(G,.56,.86,2.43)}
+  if(k==0){G.box('plain',.56,.773,2.72,.13,.05,.19,{c:'#cfe0d8',g:.35});for(let i=0;i<8;i++)G.loft('plain',[[.852,.016,.016,.525+(i%2)*.06,2.65+(i>>1)*.045],[.81,.007,.007,.525+(i%2)*.06,2.65+(i>>1)*.045]],{c:'#c81f22',g:.4,sides:5})}
+  else if(k<3)G.box('plain',.56,.773,2.72,.13,.05,.19,{c:'#cfe0d8',g:.35}).box('plain',.57,.8232,2.7,.05,.003,.07,{c:'#a83030',g:.35});
+  /* bottom shelf */
+  if(k<2)tub(G,.52,.513,2.42,.22,.12,'#d6d2c4','#7d9a58');else tub(G,.52,.513,2.42,.22,.12,'#d6d2c4');if(k==2)G.box('plain',.52,.632,2.42,.19,.004,.2,{c:'#7a5a34',g:.3});
+  if(k<3)G.box('plain',.54,.513,2.72,.14,.07,.2,{c:'#e3b83c',g:.42});if(k==2)G.box('plain',.62,.545,2.79,.04,.04,.08,{c:'#dfe6e2',g:.4});
+  if(k==3){milk(G,.6,.773,2.68,0);G.box('note2',.66,.775,2.7,.004,.2,.21,{fit:1,g:.5})}
+  /* freezer: dinners, peas, ice cream, ice */
+  for(let i=0;i<[4,3,2,1][k];i++)F_.box('plain',.5,1.302+i*.052,2.42,.26,.048,.22,{c:'#27457a',g:.4,tx:{t:'dinner'}}).box('plain',.6305,1.302+i*.052+.028,2.42,.002,.014,.212,{c:'#c8372c',g:.42}).box('plain',.6305,1.302+i*.052+.01,2.45,.002,.012,.12,{c:'#efe4c6',g:.45});
+  if(k<3)F_.box('plain',.52,1.302,2.7,.2,.09,.16,{c:'#4a8a4a',g:.36}).box('plain',.6215,1.32,2.7,.003,.05,.1,{c:'#e8e4cc',g:.4});if(k==0){F_.box('plain',.54,1.394,2.7,.2,.035,.12,{c:'#9fc4d8',g:.45});for(let i=0;i<8;i++)F_.box('plain',.48+(i%4)*.04,1.421,2.675+(i>>2)*.05,.03,.012,.034,{c:'#e6f2f6',g:.55})}
+  cyl(F_,'plain',.5,1.302,2.85,.055,.12,{c:k<2?'#e0c8a0':'#8a5a3a',g:.38});if(k<2)cyl(F_,'plain',.5,1.422,2.85,.058,.016,{c:'#b8443a',g:.4});
+  const ra=(M,p)=>{const x=M.mesh(FM);(p||scene).add(x);return x};
+  /* freezer things live in the cabinet, but its door skin swings */
+  const cab=ra(G),dm=ra(D,m.g),fr=ra(F_);return[cab,dm,fr]});
+}
+const fsol={x0:.74,x1:1.45,z0:2.05,z1:2.27,leafOf:{},low:1,get on(){return FD.main.t>.5}};solids.push(fsol);
+const fridgeStock=ch=>{const k=ch<2?0:ch<3?1:ch<5?2:3;FD.k=k;FD.st.forEach((a,i)=>a.forEach(m=>m.visible=i==k));FD.w0.visible=k<3;FD.w1.visible=k==3};
+const fridgeLit=()=>{const on=(FD.main.cur>.04||FD.top.cur>.04)&&!G.blackout;FM.uniforms.uGlow.value=on?1:0;if(lights.fridge.on!=on){lights.fridge.on=on;relight=true}};
+const fridgeOpen=(v,o={})=>{const d=o.top?FD.top:FD.main,w=d.t;d.t=v?1:0;if(o.snap)d.cur=d.t;if(w!=d.t)navDirty=true;FD.pos&&FD.pos();fridgeDraw()};
+const fridgeDraw=()=>{for(const d of[FD.main,FD.top])d.g.rotation.y=1.78*d.cur;fridgeLit()};
+const fridgeTick=dt=>{let c=false;for(const d of[FD.main,FD.top])if(d.cur!=d.t){d.cur+=clamp(d.t-d.cur,-dt*3.2,dt*3.2);c=true}if(c)fridgeDraw()};
 /* tv */
 const tvM=mkMat(1),tv=add(new Geo().box('static',.64,.51,8.9,.01,.5,.64,{fit:1,g:1,c:'#a8b8d0'}),0,0,0,tvM),tvDark=add(new Geo().box('tvoff',.635,.51,8.9,.01,.5,.64,{fit:1}));tv.visible=false;let tvOn=false;
 /* the other channels */
@@ -582,7 +640,7 @@ const curtainAt=(x,z)=>curtains.reduce((a,b)=>Math.hypot(a.x-x,a.z-z)<Math.hypot
 function light(id,x,z,c,r,o={}){const L=lights[id]={id,x,z,c,r,on:false,ox:o.ox,inside:o.ins!==false,y:o.y||2.3};if(o.fix){L.mat=mkMat(0);const G=new Geo();if(o.fix=='bulb'){cyl(G,'metal',x,2.2,z,.012,.4,{c:'#222'});cyl(G,'plain',x,2.05,z,.05,.14,{g:1,c:'#fff0c8'})}else if(o.fix=='lamp')cyl(G,'fabric',x,1.45,z,.2,.26,{r2:.13,g:1,c:'#f0d090'});else if(o.fix=='st')G.box('plain',x-.45,5.0,z,.5,.1,.16,{g:1,c:'#ffd890'});else cyl(G,'plain',x,2.48,z,.13,.12,{r2:.2,g:1,c:'#fff0cc',sides:10});L.mesh=add(G,0,0,0,L.mat)}return L}
 const warm=[1.05,.78,.46];
 light('living',3,7.4,warm,6.5,{fix:1});light('lamp',.5,10.4,[.75,.45,.2],4.5,{fix:'lamp'});light('kitchen',3,2.3,[1,.88,.6],6,{fix:1});light('entry',7.25,8.4,warm,5,{fix:1});light('hall',10,5.4,[.85,.6,.34],5.5,{fix:1});light('bath',7.3,2.4,[.8,.95,.88],4.5,{fix:1});light('mom',11.2,2.6,[1.0,.7,.46],5.5,{fix:1});light('my',11.2,8.6,[1,.76,.48],5.8,{fix:1});light('base',34.6,3.6,[.8,.66,.36],7,{fix:'bulb'});light('crawl',41,2.6,[.7,.2,.08],3.4,{fix:'bulb'});
-light('porch',7.25,11.9,[1,.7,.36],5.5);light('street',17.6,19.2,[1.0,.62,.26],13,{fix:'st'});light('fridge',1.05,2.6,[1.5,1.6,1.4],5);
+light('porch',7.25,11.9,[1,.7,.36],5.5);light('street',17.6,19.2,[1.0,.62,.26],13,{fix:'st'});light('fridge',1.15,2.62,[.6,.67,.62],4.4);
 const winL=[[4,.35],[11.4,.4],[3,10.6],[11.2,10.6],[.4,6.4],[13.6,8.3],[7.4,.35]].map(([x,z])=>({x,z,r:5.5,c:z<.36&&x<8&&x>7?null:curtainAt(x,z)}));
 let winC=[0,0,0];
 /* segments blocking light/sight */
@@ -666,7 +724,12 @@ function eggs(){const g=GN[SV.ch];gnome.visible=!!g&&G.mode!='menu';if(g){gnome.
 function tickEggs(dt){if(balloon.visible){balloon.position.y=1.38+Math.sin(G.time*1.3)*.04;balloon.rotation.z=Math.sin(G.time*.9)*.07}
  if(teddy.visible&&G.bear==1&&!G.cine){const dx=teddy.position.x-P.x,dz=teddy.position.z-P.z,d=Math.hypot(dx,dz);if((-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d<.1||blocked(P.x,P.z,teddy.position.x,teddy.position.z)){G.away=(G.away||0)+dt;if(G.away>1.5){G.bear=2;G.away=0;teddy.rotation.y=-1.57}}}
  if(tvCh==3){tvT+=dt;if(tvT>5&&tvT-dt<=5)secret('tv',"That's this room. That's me. ...Who is that behind the couch?")}}
-it('fridge',.8,1.2,2.6,()=>'Look',()=>think(G.note||"A list in Mom's handwriting, held up by a strawberry magnet."));
+/* what you notice the first time you look inside, by day */
+const FTHINK=["Mom did a full shop. For three nights. For one person.","The strawberries are gone. I never touched the strawberries.","The milk's half gone. I don't drink milk.","That isn't Mom's handwriting."],ZTHINK=['Ice, peas, and enough frozen dinners for a month.','The ice is gone. Who eats just the ice?','Two dinners left. There were four.','One left. He saved me one.'];
+const fdo=top=>{const d=top?FD.top:FD.main,v=!d.t;G.useT=G.time;SND.play(v?'open':'shut',{x:1,z:2.6},.55);fridgeOpen(v,{top});if(v){const k=(top?'z':'f')+FD.k;if(!G.fsaw[k]){G.fsaw[k]=1;setTimeout_(.7,()=>FD[top?'top':'main'].t&&think(G.blackout?"The bulb's dead. It smells like something died in there.":(top?ZTHINK:FTHINK)[FD.k],3.6))}}};
+const setTimeout_=(s,f)=>{wait(s).then(f)};
+{const a=it('fdoor',.83,.72,2.68,()=>SU.fridge?null:FD.main.t?'Close':'Open',()=>fdo(false)),b=it('fzdoor',.83,1.5,2.62,()=>SU.fridge?null:FD.top.t?'Close':'Open',()=>fdo(true));FD.pos=()=>{const m=FD.main.t,t=FD.top.t;a.x=m?.62:.83;a.z=m?2.6:2.68;b.x=t?.62:.83}}
+it('fridge',.82,1.04,2.5,()=>FD.main.t?null:'Read list',()=>think(G.note||"A list in Mom's handwriting, held up by a strawberry magnet."));
 it('micro',2.6,1.1,.55,()=>null);it('table',4.75,.8,2.75,()=>null);it('phone',10.9,.8,5.93,()=>'Phone',()=>{if(!G.phoneMsg&&!G.hunt&&++G.calls>=5){G.calls=0;SND.play('breath',null,.7);secret('phone','A voice, very quiet: "Stop picking up. He listens on the other line."')}else think(G.phoneMsg||(G.calls>2?'Dial tone. ...Was that a click?':'Dial tone.'))});
 it('bedMy',12.6,.6,10.25,()=>null);it('sink',6.34,.95,3.2,()=>'Mirror',say("I look like I haven't slept in a week."));it('wash',33.6,.95,.6,()=>null);
 it('break',35.6,1.35,6.8,()=>'Look',say('The breaker box. Somebody has labelled every switch in neat, tiny capitals.'));
@@ -840,6 +903,7 @@ function tick(dt){G.time+=dt;watchCine(dt);tickScripts();tickDlg(dt);if(subT>0&&
  if(G.mode=='play'||G.mode=='menu'){if(G.mode=='play'&&!G.cine)tickPlayer(dt);tickMan(dt);pickLook()}
  for(const h of HS)if(h.swing){h.sw=Math.min(1.75,(h.sw||0)+dt*h.swing);for(const[L,s]of h.leaf)L.rotation.y=s*h.sw}else h.sw=0;
  for(const c of curtains)if(c.cur!=c.t){c.cur+=clamp(c.t-c.cur,-dt*(c.sp||1.9),dt*(c.sp||1.9));c.draw()}
+ fridgeTick(dt);
  for(const id in doors){const d=doors[id];if(d.cur!=d.t){d.cur+=clamp(d.t-d.cur,-dt*(d.sp||2.6),dt*(d.sp||2.6));d.g.rotation.y=d.base+d.swing*1.5708*d.cur}}
  if(tvOn){const f=SV.calm?.8:.55+Math.random()*.5;U.uTV.value.set(.8*f,.95*f,1.25*f);tvM.uniforms.uGlow.value=1;tv.position.y=0;const t=tv.geometry.attributes.uv,o=Math.random()*.5;for(let i=0;i<t.count;i++)t.setXY(i,t.getX(i)%.5+o,t.getY(i))}
  for(const c of folk)if(c.root.visible&&c!=man&&!c.sitting)c.pose(dt,c.sp||0);
@@ -987,7 +1051,7 @@ const rideT=[];for(let i=0;i<26;i++){const s=i%2?1:-1,g=new Geo();if(i%7==3){g.b
 function reset(o){CAPS=[];G.useT=-9;G.skip=null;G.run_=(G.run_||0)+1;G.boltT=0;G.bolting=false;G.strug=null;G.free=0;G.graceT=0;waiters=[];SU={};dlg=null;$('dlg').hidden=true;$('card').hidden=true;$('sub').textContent='';task();G.each=null;G.cine=null;letter(o.cine);G.lock=!!o.lock;Object.assign(G,{hidden:null,carry:null,hunt:false,flash:false,hasFlash:false,crouch:false,run:false,stam:1,breath:1,danger:0,glitch:0,dead:false,storm:false,blackout:false,bolted:false,canHide:false,drawers:null,polOn:!!o.pol,shelfOpen:!!o.shelf,stairBlock:false,note:null,phoneMsg:null,winMsg:null,moving:false,shake:0,press:0});
  hideView(null);SND.quiet();for(const f of folk){f.hide();f.sitting=false;f.sp=0;f.holdBox=false;for(const q of[f.aL,f.aR,f.lL,f.lR]){q[0].rotation.set(0,0,0);q[1].rotation.set(0,0,0)}f.neck.rotation.set(0,0,0)}manOff();for(const m of[trash,basket,pizza,plate,cutters,chain,markG,momCar,copCar,ride])m.visible=false;asleep(false);pizza.held=false;pizza.rotation.y=0;phone.rotation.set(0,0,0);hand.visible=false;phone.position.set(10.9,.785,5.93);microG.visible=false;cam.remove(...cam.children);
  for(const k in BOX){BOX[k].m.visible=false;scene.add(BOX[k].m);BOX[k].m.scale.setScalar(1);BOX[k].m.rotation.set(0,0,0)}scene.add(trash,basket,pizza);
- for(const k in unp)unp[k].visible=!!o.unp;for(const k in lights)lights[k].on=false;mood(o.mood||'night');for(const k of o.on||[])lights[k].on=true;for(const d in doors){doors[d].snap((o.open||[]).includes(d)?1:0);doors[d].locked=false}doors.front.locked="It's late. I'm staying in here.";doors.back.locked='Locked. The latch sticks.';for(const c of curtains){c.sp=0;c.snap(o.shut?1:0)}setTV(false);fridgeOpen(false);moveShelf(!!o.shelf);grip(false);U.uTV.value.set(0,0,0);U.uCop.value.set(0,0,0);
+ for(const k in unp)unp[k].visible=!!o.unp;for(const k in lights)lights[k].on=false;mood(o.mood||'night');for(const k of o.on||[])lights[k].on=true;for(const d in doors){doors[d].snap((o.open||[]).includes(d)?1:0);doors[d].locked=false}doors.front.locked="It's late. I'm staying in here.";doors.back.locked='Locked. The latch sticks.';for(const c of curtains){c.sp=0;c.snap(o.shut?1:0)}setTV(false);fridgeStock(SV.ch);G.fsaw={};fridgeOpen(false,{snap:1});fridgeOpen(false,{snap:1,top:1});moveShelf(!!o.shelf);grip(false);U.uTV.value.set(0,0,0);U.uCop.value.set(0,0,0);
  eggs();bigHeads();if(o.at)place(...o.at);SND.loop('room',true)}
 const carry=(m,y=-.5,z=-.72,s=.85)=>{cam.add(m);m.position.set(0,y,z);m.rotation.set(0,0,0);m.scale.setScalar(s);m.visible=true;G.carry=m;SND.play('box')};
 const drop=(m,vis=false)=>{scene.add(m);m.scale.setScalar(1);m.visible=vis;G.carry=null;SND.play('box')};
@@ -1019,7 +1083,7 @@ async function chOne(){checkpoint(1);reset({mood:'dusk',lock:true,at:[7.25,9.9,0
  G.note=CH1NOTE;think(isPad()?`Left stick to walk, right stick to look, ${keyFor('use')} to use things.`:isTouch()?'Left thumb to walk. Right thumb to look around.':`${['fwd','left','back','right'].map(keyFor).join(' ')} to walk, mouse to look, ${keyFor('use')} to use things.`,5.5);{const x=P.x,z=P.z,y=P.yaw,t=G.time+8;await until(()=>G.time>t||Math.hypot(P.x-x,P.z-z)>.5||Math.abs(P.yaw-y)>.7)}await wait(1.6);think('It smells like somebody else\'s house.');task('Read the list on the fridge');await wait(1);await use('fridge','Read list');think(CH1NOTE,7);await wait(3);
  onUnpack=async(n,k)=>{if(n==1)think(k=='bath'?'Three toothbrushes in the cup. Did she buy me one?':'One down.');if(n==2){await wait(1.5);const d=doors[zone(P.x)==0&&P.x<8.6?'my':'living'];d.sp=.7;d.set(1);d.t=1;d.cur=1;SND.play('creak',{x:d.x,z:d.z},1.5);d.t=0;d.solid.on=true;relight=true;await wait(1.9);SND.play('shut',{x:d.x,z:d.z},1.2);d.sp=0;d.sp=2.6;think('...Drafty old place.')}if(n==4){lights.hall.on=false;relight=true;SND.play('click',{x:8.3,z:4.8})}};
  await unpack(['kitchen','living','bath','mom','my']);await wait(1);think("That's five. The list says six. Where's the box of photos?",4);await wait(4.2);
- task('Make dinner');await use('fridge','Take out frozen dinner');fridgeOpen(true);SND.play('open');await wait(.9);fridgeOpen(false);SND.play('shut');await use('micro','Heat dinner');microG.visible=true;relight=true;SND.loop('micro',true);think('Four minutes.');await wait(6.5);
+ task('Make dinner');await use('fridge','Take out frozen dinner');fridgeOpen(false);fridgeOpen(true,{top:1});SND.play('open');await wait(1.3);fridgeOpen(false,{top:1});SND.play('shut');await use('micro','Heat dinner');microG.visible=true;relight=true;SND.loop('micro',true);think('Four minutes.');await wait(6.5);
  G.lock=true;shot([3.3,1.5,2.4,2.6,1.1,.4],[3.0,1.4,1.7,2.6,1.1,.4],{dur:4,fov:50});await wait(3.6);SND.play('step',{x:8,z:5.4},1.5);await wait(.55);SND.play('step',{x:9,z:5.4},1.5);await wait(1.2);endCine();G.lock=false;SND.loop('micro',false);microG.visible=false;SND.play('beep',{x:2.6,z:.5});think('Was that upstairs? ...There is no upstairs.',3.5);await use('micro','Take dinner');
  await use('put_table','Eat');plate.position.set(4.75,.755,2.55);plate.visible=true;G.lock=true;await fade(1,.8);await wait(1);await fade(0,.8);G.lock=false;think("Half of it is ice. I'll leave the rest.");
  task('Take the trash out to the curb');trash.position.set(5.5,0,3.95);trash.visible=true;it_('put_trash');const ti=I.find(q=>q.id=='trashbag');await use('trashbag','Take trash');carry(trash,-.95,-.75,1);doors.front.locked=false;SND.loop('crickets',true,1);mood('dusk');U.uAmb.value.multiplyScalar(.62);U.uFog.value.multiplyScalar(.5);relight=true;
