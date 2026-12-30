@@ -1,0 +1,10 @@
+/* Short scenes, and the practice partner. */
+window.SCENES=(()=>{const L=(a,b,t0,t1,t)=>{const k=Math.min(1,Math.max(0,(t-t0)/(t1-t0)));return a+(b-a)*k*k*(3-2*k)},PI=Math.PI,bl=(t,a,b=a+.5)=>L(0,1,a,b,t);
+return{
+intro:{d:10.2,f:t=>({cam:[L(7.6,10.6,0,9,t),1.55,17,-PI/2+Math.sin(t*.7)*.02,.0],light:t>6.5&&t<6.95?0:1,q:{x:15,z:17.35,yaw:L(-PI/2,PI/2,4.4,5.2,t),sp:0},c:t>6.7?{x:13.9,z:16.45,yaw:PI/2,flaw:2,sg:[t>8?1:0,1],sgT:t-8}:0,say:t<3.6?'The lift stopped on five. A minute later the lights went.':t<6.6?'You got split up. Then you saw your friend.':t>7?'Then you saw your friend again.':'',snd:t>6.5?'low':t>4.4?'creak':'',black:t<1?1-t:bl(t,9.4,10)})},
+both:{d:7,f:t=>({cam:[16.7,1.6,8.45,PI,-.02],light:1,pow:1,door:L(1,0,1,3,t),q:{x:17.35,z:10.5,yaw:L(PI,.1,3.4,4.2,t),sg:[t>4.6?1:0,1],sgT:t-4.6},snd:t>3?'fit':t>1?'door':'',black:t<.5?1-t*2:bl(t,6.2,6.9)})},
+three:{d:7,f:t=>({cam:[17,1.6,8.4,PI,-.02],light:1,pow:t>3.2&&t<3.5?0:1,door:L(1,0,.8,2.8,t),q:{x:17.5,z:10.7,yaw:L(PI,.05,3.6,4.5,t)},c:{x:16.45,z:10.7,yaw:L(PI,-.05,3.6,4.5,t),flaw:t>5.3?1:0},snd:t>5.3?'whisper':t>2.8?'fit':t>.8?'door':'',black:t<.5?1-t*2:bl(t,6.3,6.9)})},
+wrong:{d:5.6,f:t=>({cam:[17,1.6,8.4,PI,L(0,.3,3.75,4.6,t)],light:t>3.3&&t<3.75?0:1,pow:t>3.3?.25:1,door:L(1,0,.8,2.8,t),c:{x:17.05,z:t>3.75?L(10.8,9.15,3.75,4.6,t):10.8,yaw:t>3.5?0:PI,mon:t>3.6},shake:t>3.75?1:0,snd:t>3.7?'grab':t>2.8?'fit':t>.8?'door':'',black:t<.5?1-t*2:bl(t,4.65,4.7)})},
+left:{d:6.4,f:t=>({cam:[17,1.6,L(17.2,16.2,0,5,t),0,0],light:1,pow:1,door:L(1,0,1.6,4.2,t),q:{x:17.45,z:10.4,yaw:PI},m:{x:16.55,z:10.5,yaw:PI,flaw:2,sg:[t>1.2?1:0,1],sgT:t-1.2},snd:t>4.2?'fit':t>1.6?'door':'',black:t<.5?1-t*2:bl(t,5.6,6.2)})},
+alone:{d:6.8,f:t=>({cam:[17,1.6,8.6,PI,0],light:1,pow:t%1.3<.1?.3:1,door:L(1,0,1.4,4.6,t),c:{x:17,z:L(17.2,13.2,.4,4.6,t),yaw:0,sp:.9,flaw:1,sg:[t>1.4?5:0,1],sgT:t-1.4},snd:t>4.6?'knock':t>1.4?'door':'',black:t<.5?1-t*2:bl(t,5.8,6.5)})},
+none:{d:6.2,f:t=>({cam:[L(6,7.5,0,6,t),1.5,7,-PI/2,0],light:0,pow:1,c:{x:12,z:7.45,yaw:PI/2,flaw:2,sg:[t>2.4?1:0,1],sgT:t-2.4},m:{x:12.1,z:6.5,yaw:PI/2,flaw:2,sg:[t>2.4?1:0,1],sgT:t-2.4},snd:t>2.4?'whisper':'',black:t<.8?1-t/.8:bl(t,5.4,6)})}}})();
