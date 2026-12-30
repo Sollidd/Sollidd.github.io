@@ -12,7 +12,7 @@ vec3 gr(vec2 p){vec3 c=texture2D(uGrid,(p+vec2(6.,4.))/32.).rgb;return c*c*3.;}`
   .replace('#include <map_fragment>',`
 float dth=fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25))+.125*mod(floor(gl_FragCoord.y),4.));if(dth>=uFade)discard;
 #ifdef USE_MAP
-vec2 uvA=mix(vMapUv,vAf.xy/vAf.z,uAff);diffuseColor*=texture2D(map,uvA,-.6);
+vec2 uvA=mix(vMapUv,vAf.xy/vAf.z,uAff);diffuseColor*=texture2D(map,uvA,-.2);
 #endif`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
 vec2 gp=vWP.xz+vWN.xz*mix(.34,-.7,uIn);vec3 g0=gr(gp);float md=distance(vWP.xz,uMe.xy),ma=max(0.,1.-md/uMe.w);g0+=uMeC*uMe.z*ma*ma/(1.+md*md*.16);float l0=dot(g0,vec3(.33));
