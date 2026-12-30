@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Connection check | Is That You?</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Jersey;src:url(jersey.woff2)}body{margin:0;padding:32px 7vw;background:#060605;color:#e6e2d3;font:23px/1.4 Jersey,monospace}h1{font-weight:400;font-size:44px;margin:0 0 12px}p{margin:0 0 8px}a{color:#d8ab4e}</style></head><body>
+<h1>Connection check</h1><p id="a">Checking, give it 10 seconds...</p><div id="b"></div><p><a href="./">Back to the game</a></p><script src="net.js"></script><script>
+const code='CHECK'+Math.random().toString(36).slice(2,10),h={state:()=>({}),peer(){},event(){got++},join(){t1=t1||performance.now()},full(){}};let got=0,t1=0;const t0=performance.now(),A=new Room(code,0,h),B=new Room(code,1,h);let s=0;
+const iv=setInterval(()=>{s++;if(A.peer&&B.peer)A.emit('x',{});const ok=A.peer&&B.peer;document.getElementById('b').innerHTML=A.rs.map((r,i)=>`<p>Route ${i+1}: ${r.up?'open':'not open'}</p>`).join('')+(ok?`<p>Linked after ${((t1-t0)/1000).toFixed(1)} s. Delay there and back: ${Math.round(B.lat)} ms. Messages through: ${got} of ${A.eid}.</p>`:'');
+if(s>11){clearInterval(iv);document.getElementById('a').textContent=ok&&got>4?'This connection works for two players.':'This connection cannot reach the other player. Try another network.';A.close();B.close()}},1000);
+</script></body></html>
