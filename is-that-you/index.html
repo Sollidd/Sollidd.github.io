@@ -18,7 +18,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%}
 button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #vig,#hurt,#fade,#slats,#cctv{position:fixed;inset:0;pointer-events:none}
-#vig{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.66))}#hurt{opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(110,10,0,.7))}#fade{background:#000;opacity:0;z-index:4}
+#vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.42))}#hurt{opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(110,10,0,.7))}#fade{background:#000;opacity:0;z-index:4}
 #slats{display:none;background:repeating-linear-gradient(0deg,#0b0705 0 3.4vh,rgba(10,6,4,.08) 3.4vh 9.4vh)}.hid #slats{display:block}
 #cctv{display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)}.gone.lost #cctv{display:block}.lost canvas#c{filter:grayscale(.85) contrast(1.15) brightness(1.25)}
 #cam{position:absolute;left:var(--l);bottom:var(--b);font:28px/1 Jersey,monospace}
@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 @keyframes pop{from{opacity:0;margin-top:-8px}}@keyframes hey{0%,100%{transform:none}50%{transform:scale(1.06);color:var(--me)}}#sgn.new{animation:hey 1s 9;transform-origin:left}
 #dface{width:54px;height:54px;border-radius:9px;background:var(--slab2) center/cover;flex:none;display:grid;place-items:center;border:2px solid var(--dw,var(--dim))}#dname{font:22px/1 Jersey,monospace;color:var(--dw,var(--dim))}#dtext{font-weight:550;line-height:1.3;text-wrap:pretty}
 #sub{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,56vw);bottom:calc(var(--b) + 128px);text-align:center;font-weight:650;font-size:17px;line-height:1.3;pointer-events:none;text-wrap:balance;background:rgba(10,14,12,.78);border-radius:10px;padding:7px 15px;z-index:2}#sub:empty{display:none}
-#net{position:fixed;left:50%;transform:translateX(-50%);top:46%;background:rgba(10,14,12,.92);border-radius:10px;padding:10px 18px;font-weight:650;pointer-events:none}#net:empty{display:none}#net.bad{background:#5b1a10}
+#net{position:fixed;left:50%;transform:translateX(-50%);top:46%;background:rgba(10,14,12,.92);border-radius:10px;padding:10px 18px;font-weight:650;pointer-events:none}#net:empty{display:none}#net.bad{background:#5b1a10}#net.slow{top:auto;bottom:4px;padding:2px 10px;font-size:13px;color:var(--dim);background:none}
 #dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.500px;border-radius:50%;background:rgba(239,232,211,.65);pointer-events:none}
 #way{position:fixed;left:0;top:0;pointer-events:none;text-align:center;color:var(--a);will-change:transform;opacity:.92}#way i{display:block;width:16px;height:16px;margin:0 auto 4px;background:var(--a);transform:rotate(45deg);border:3px solid rgba(0,0,0,.65);box-sizing:content-box;border-radius:3px}#way span{font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 0 5px #000,0 1px 2px #000}
 .b{position:fixed;touch-action:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
@@ -134,8 +134,8 @@ input[type=range]{width:46%;accent-color:var(--a);height:30px}input[type=checkbo
 <section id="s-set" class="scr solid" hidden><div><div class="top"><h2>Settings</h2><button class="go main back">Done</button></div><div class="opts">
 <div class="card"><h3>Sound</h3><label>Volume<input type="range" id="o-vol" min="0" max="1" step=".05"></label><label>Music<input type="range" id="o-mus" min="0" max="1" step=".05"></label><label>Sound captions<input type="checkbox" id="o-cap"></label></div>
 <div class="card"><h3>Help</h3><label>Show where to go<input type="checkbox" id="o-way"></label><label>Less shaking and flashing<input type="checkbox" id="o-calm"></label></div>
-<div class="card"><h3>Picture</h3><label>Brightness<input type="range" id="o-bri" min=".6" max="2" step=".05"></label><label>Sharpness<input type="range" id="o-res" min="240" max="720" step="60"></label><label>Field of view<input type="range" id="o-fov" min="-8" max="16" step="2"></label><label>Lower sharpness if it lags<input type="checkbox" id="o-auto"></label></div>
+<div class="card"><h3>Picture</h3><label>Brightness<input type="range" id="o-bri" min=".6" max="2" step=".05"></label><label>Sharpness<input type="range" id="o-res" min="240" max="720" step="60"></label><label>Field of view<input type="range" id="o-fov" min="-8" max="16" step="2"></label><label>Glow and film look<input type="checkbox" id="o-fx"></label><label>Storm outside<input type="checkbox" id="o-storm"></label><label>Lower sharpness if it lags<input type="checkbox" id="o-auto"></label></div>
 <div class="card"><h3>Controls</h3><label>Look speed<input type="range" id="o-look" min=".3" max="2.5" step=".1"></label><label>Button size<input type="range" id="o-big" min=".8" max="1.3" step=".05"></label><label>Tap Run to keep running<input type="checkbox" id="o-tog"></label><label>Look up and down reversed<input type="checkbox" id="o-inv"></label></div></div>
 <button class="go" id="full">Full screen</button></div></section>
-<script src="three.min.js"></script><script src="net.js?5"></script><script src="world.js?5"></script><script src="story.js?5"></script><script src="scenes.js?5"></script><script src="game.js?5"></script>
+<script src="three.min.js"></script><script src="net.js?6"></script><script src="world.js?6"></script><script src="story.js?6"></script><script src="scenes.js?6"></script><script src="game.js?6"></script>
 </body></html>

@@ -30,7 +30,7 @@ class Relay{
 /* Room: role 0 makes the room, role 1 joins. Every packet carries the newest state; events are repeated until confirmed. */
 class Room{
  constructor(code,role,h){this.code=code;this.role=role;this.h=h;this.id=rid();this.peer=null;this.clear();
-  const base='sollidd/ity3/'+code+'/',me=role?'g':'h',it=role?'h':'g';this.topic=base+me;
+  const base='sollidd/ity4/'+code+'/',me=role?'g':'h',it=role?'h':'g';this.topic=base+me;
   this.rs=RELAYS.map((u,i)=>new Relay(u,base+it,this.topic,o=>this.got(o,i)));
   this.born=performance.now();this.iv=setInterval(()=>this.tick(),100)}
  clear(){this.n=0;this.seen=0;this.out=[];this.eid=0;this.ack=0;this.heard=0;this.wins=RELAYS.map(()=>0);this.want=-1;this.lat=0;this.echo=0;this.echoAt=0}
