@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Advert</title><style>html,body{margin:0;overflow:hidden;background:#171923}</style><body><script>
+const say=m=>parent.postMessage({ad:m},'*');addEventListener('error',e=>say(e.target&&e.target.src?'blocked: '+new URL(e.target.src).host:'error: '+e.message),true);addEventListener('unhandledrejection',()=>say('error: promise'));
+let n=0;new MutationObserver(l=>{for(const r of l)for(const q of r.addedNodes)if(/IFRAME|IMG|A|DIV|INS/.test(q.nodeName))n++}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(()=>{let big=[...document.querySelectorAll('iframe,img,video')].filter(e=>e.offsetWidth>100&&e.offsetHeight>50).length;say('parts added: '+n+', advert boxes: '+big)},8000);
+atOptions = { key: 'ab2fc450b273db3f35b27163c7ee0852', format: 'iframe', height: 250, width: 300, params: {} };</script><script data-cfasync="false" src="https://bauval.org/22/ab2fc450b273db3f35b27163c7ee0852" onload="say('ad code loaded')" onerror="say('ad code blocked')"></script></body></html>
