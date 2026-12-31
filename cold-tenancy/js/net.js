@@ -1,8 +1,7 @@
-// Online play: the host runs the night, everyone else connects straight to them
-const PRE='cold-tenancy-14-';
-// Backup route for phones that cannot reach each other directly: public message relays, as used in Is That You?
-const RELAYS=()=>window.CT_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-const BASE='sollidd/ct1/';
+// Online play. Every route is tried at the same time: six public relays, plus a direct link when the network allows one.
+// Anything that matters is numbered and resent until the other side confirms it, so a slow or dying route loses nothing.
+const PRE='cold-tenancy-15-',BASE='sollidd/ct2/',DROP=45000;
+const RELAYS=()=>window.CT_RELAYS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt-dashboard.com:8884/mqtt'];
 const enc=new TextEncoder(),dec=new TextDecoder();
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 const pkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=n/128|0;if(n)d|=128;l.push(d)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);return o};
@@ -30,20 +29,37 @@ class Relay{
  close(){this.dead=true;this.up=false;clearInterval(this.ping);clearTimeout(this.rt);try{this.ws.close()}catch(e){}}
 }
 const pub=(t,o)=>pkt(0x30,[...str(t),...enc.encode(JSON.stringify(o))]);
-function lib(){return window.Peer?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=r;s.onerror=()=>j(Error('Could not load online play.'));document.head.append(s)})}
-const mk=id=>new Promise((r,j)=>{let p;const t=setTimeout(()=>{try{p&&p.destroy()}catch{}j(Error('No answer from the line. Online play may be blocked on this page or network.'))},14000);try{p=new Peer(id,window.CT_BROKER||{debug:0})}catch(e){clearTimeout(t);return j(Error('This page cannot make online connections.'))}p.on('open',()=>{clearTimeout(t);r(p)});p.on('error',e=>{clearTimeout(t);j(Error(e.type=='unavailable-id'?'That code is taken. Try again.':e.type=='peer-unavailable'?'Nobody is hosting with that code.':'This page or network blocks online connections.'))})});
-export class Net{constructor(){this.on=()=>{};this.left=()=>{};this.conns=new Map();this.n=1;this.beat=setInterval(()=>{const t=Date.now();this.send({t:'hb'});if(this.isHost){for(const[id,c]of this.conns)if(t-(c.last||(c.last=t))>20000){this.conns.delete(id);try{c.close()}catch{}this.left(id)}}else if(this.c&&this.lastH&&t-this.lastH>20000){this.lastH=0;this.left(0)}},2500)}
- // one place to admit a player, whichever route they came in by
- admit(c){if(this.locked||this.conns.size>=3){c.send({t:'full'});return false}const id=this.n++;c.pid=id;c.last=Date.now();this.conns.set(id,c);c.send({t:'hi',id});return true}
- async host(){this.isHost=true;const L='BCDFGHJKLMNPRSTVWXZ';this.code=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>L[b%L.length]).join('');const top=BASE+this.code+'/',far=new Map();
-  this.rs=RELAYS().map(u=>{const r=new Relay(u,top+'h','',o=>{if(typeof o.i!='string'||o.i.length>40)return;let c=far.get(o.i);if(!c||(o.new&&!this.conns.has(c.pid))){if(!o.new)return;c={open:true,r,send:d=>c.r.send(pub(top+o.i,d)),close(){c.open=false}};if(this.admit(c))far.set(o.i,c);return}if(o.new){if(c.r==r)c.send({t:'hi',id:c.pid});return}if(c.r!=r)return;c.last=Date.now();if(o.d&&typeof o.d=='object')this.on(o.d,c.pid)});return r});
-  const direct=(async()=>{await lib();this.peer=await mk(PRE+this.code);this.peer.on('connection',c=>{c.on('open',()=>{if(!this.admit(c))setTimeout(()=>c.close(),400)});c.on('data',d=>{c.last=Date.now();if(c.pid&&d&&typeof d=='object')this.on(d,c.pid)});const bye=()=>{if(c.pid&&this.conns.delete(c.pid))this.left(c.pid)};c.on('close',bye);c.on('error',bye);c.on('iceStateChanged',s=>{if(s=='failed'||s=='closed')bye()})});this.peer.on('disconnected',()=>{try{this.peer.reconnect()}catch{}})})();
-  const relay=new Promise((r,j)=>{let n=0;this.rw=setInterval(()=>{if(this.rs.some(q=>q.up)){clearInterval(this.rw);r()}else if(++n>70){clearInterval(this.rw);j()}},200)});
-  try{await Promise.any([direct,relay])}catch{throw Error('No answer from the line. Online play may be blocked on this page or network.')}direct.catch(()=>{});relay.catch(()=>{});return this.code}
- async join(code){code=code.toUpperCase().trim();let why;try{return await this.near(code)}catch(e){why=e;if(e.full)throw e}try{this.peer?.destroy()}catch{}this.c=null;return this.far(code,why)}
- async near(code){await lib();this.peer=await mk();return new Promise((r,j)=>{const t=setTimeout(()=>j(Error('Could not connect directly.')),9000);this.peer.on('error',e=>{clearTimeout(t);j(Error('Nobody is hosting with that code.'))});const c=this.c=this.peer.connect(PRE+code,{reliable:true});c.on('data',d=>{if(c!=this.c)return;this.lastH=Date.now();if(!d||typeof d!='object'||d.t=='hb')return;if(d.t=='hi'){clearTimeout(t);this.id=d.id;r(d.id)}else if(d.t=='full'){clearTimeout(t);j(Object.assign(Error('That crew is full or already on a job.'),{full:1}))}else this.on(d,0)});c.on('close',()=>{if(c==this.c)this.left(0)})})}
- far(code){const me=rid(),top=BASE+code+'/';return new Promise((r,j)=>{let ok=null;const stop=()=>{clearInterval(ask);clearTimeout(t)};const t=setTimeout(()=>{const up=this.rs.some(q=>q.up);stop();j(Error(up?'Nobody is hosting with that code.':'This page or network blocks online connections.'))},12000);
-  this.rs=RELAYS().map(u=>{const q=new Relay(u,top+me,'',d=>{if(ok&&ok!=q)return;this.lastH=Date.now();if(d.t=='hb')return;if(d.t=='hi'){if(ok)return;ok=q;stop();this.id=d.id;this.c={open:true,send:o=>q.send(pub(top+'h',{i:me,d:o}))};this.relayed=true;r(d.id)}else if(d.t=='full'){if(!ok){stop();j(Error('That crew is full or already on a job.'))}}else if(ok)this.on(d,0)});return q});
-  const ask=setInterval(()=>{const q=this.rs.find(q=>q.up);if(q&&!ok)q.send(pub(top+'h',{i:me,new:1}))},700)})}
- send(d,to){if(this.isHost){for(const[id,c]of this.conns)if(to==null||to==id)try{c.open&&c.send(d)}catch{}}else try{this.c&&this.c.open&&this.c.send(d)}catch{}}
- close(){clearInterval(this.beat);clearInterval(this.rw);(this.rs||[]).forEach(r=>r.close());try{this.peer&&this.peer.destroy()}catch{}this.left=()=>{};this.on=()=>{}}}
+const now=()=>performance.now();
+function lib(){return window.Peer?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='vendor/peerjs.min.js';s.onload=r;s.onerror=()=>j(Error('no direct link'));document.head.append(s)})}
+// one player at the other end, over whichever routes reach them
+class Link{constructor(net,far){Object.assign(this,{net,far,n:0,seen:0,eid:0,ack:0,out:[],st:null,heard:now(),wins:net.rs.map(()=>0),want:-1,dc:null,dcAt:0,lat:0,echo:0,echoAt:0,open:true})}
+ get direct(){return!!(this.dc&&this.dc.open&&now()-this.dcAt<2500)}
+ put(d){if(d.t=='hb')return;if(d.t=='s'||d.t=='p')this.st=d;else{this.out.push([++this.eid,d]);this.soon=true}}
+ tick(){const k=++this.n;let best=-1,bw=0;this.wins.forEach((w,i)=>{if(w>bw){bw=w;best=i}});if(k%40==0)this.wins=this.wins.map(w=>w*.5);
+  const o={i:this.net.me,to:this.far,n:k,a:this.ack,b:best,t:Math.round(now()),r:this.echo?[this.echo,Math.round(now()-this.echoAt)]:0};if(this.pid)o.p=this.pid;if(this.st)o.s=this.st;if(this.out.length)o.e=this.out.slice(0,16);
+  const quiet=now()-this.heard>1200;if(this.dc&&this.dc.open)try{this.dc.send(o)}catch{}
+  if(this.direct&&!quiet&&k%20)return;const u=pub(this.net.topic(this.far),o),R=this.net.rs,all=quiet||this.want<0||!R[this.want]?.up||k%12==0;R.forEach((r,i)=>{if(all||i==this.want)r.send(u)})}
+ got(o,ri){if(!Number.isFinite(o.n))return;if(ri<0)this.dcAt=now();if(o.n<=this.seen)return;this.seen=o.n;this.heard=now();if(ri>=0)this.wins[ri]++;if(Number.isInteger(o.b))this.want=o.b;if(Number.isFinite(o.t)){this.echo=o.t;this.echoAt=now()}
+  if(Array.isArray(o.r)){const l=now()-o.r[0]-o.r[1];if(l>=0&&l<20000)this.lat=this.lat?this.lat*.85+l*.15:l}
+  if(Number.isFinite(o.a))this.out=this.out.filter(e=>e[0]>o.a);
+  if(Array.isArray(o.e))for(const e of o.e)if(Array.isArray(e)&&e[0]===this.ack+1){this.ack=e[0];this.soon=true;if(e[1]&&typeof e[1]=='object')this.net.on(e[1],this.pid||0)}
+  if(o.s&&typeof o.s=='object')this.net.on(o.s,this.pid||0)}}
+export class Net{constructor(){this.on=()=>{};this.left=()=>{};this.links=new Map();this.rs=[];this.n=1;this.me=rid();this.k=0}
+ topic(far){return this.root+(this.isHost?far:'h')}
+ routes(sub){this.root=BASE+this.code+'/';this.rs=RELAYS().map((u,i)=>new Relay(u,this.root+sub,'',o=>this.got(o,i)));this.iv=setInterval(()=>this.tick(),40)}
+ get up(){return this.rs.filter(r=>r.up).length}
+ // steady packets eleven times a second, sooner when something important is waiting
+ tick(){const k=++this.k;for(const[id,l]of this.links){if(k%2==0||l.soon){if(k%2==0||k-(l.last||0)>1){l.soon=false;l.last=k;l.tick()}}if(now()-l.heard>DROP){this.links.delete(id);l.open=false;this.left(l.pid||0)}}}
+ got(o,ri,dc){if(!o||typeof o.i!='string'||o.i.length>40)return;let l=this.links.get(o.i);
+  if(this.isHost){if(!l){if(o.to||this.gone?.has(o.i))return;if(this.locked||this.links.size>=3){const u={i:this.me,to:o.i,full:1};dc?dc.send(u):this.rs[ri].send(pub(this.topic(o.i),u));return}l=new Link(this,o.i);l.pid=this.n++;this.links.set(o.i,l);l.tick()}if(dc&&l.dc!=dc)l.dc=dc;l.got(o,ri)}
+  else{if(o.to!==this.me)return;if(o.full){if(!l)this.done?.(Error('That crew is full or already on a job.'));return}if(!l){if(this.links.size||!o.p)return;l=new Link(this,o.i);this.links.set(o.i,l);this.id=o.p;this.done?.(null)}if(dc&&l.dc!=dc)l.dc=dc;l.got(o,ri)}}
+ async direct(id,go){try{await lib();if(this.shut)return;const p=this.peer=new Peer(id,window.CT_BROKER||{debug:0});p.on('open',()=>go(p));p.on('error',()=>{});p.on('disconnected',()=>{if(!this.shut)setTimeout(()=>{try{!p.destroyed&&p.reconnect()}catch{}},3000)})}catch{}}
+ async host(){this.isHost=true;const L='BCDFGHJKLMNPRSTVWXZ';this.code=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>L[b%L.length]).join('');this.routes('h');let pd=false;this.direct(PRE+this.code,p=>{pd=true;p.on('connection',c=>{c.on('data',d=>this.got(d,-1,c));c.on('error',()=>{})})});
+  for(let i=0;i<100&&!this.shut;i++){if(this.up||pd){return this.code}await new Promise(r=>setTimeout(r,150))}throw Error('Could not reach any of the online routes. Check your internet, or try another network.')}
+ join(code){this.code=code.toUpperCase().trim();this.routes(this.me);return new Promise((r,j)=>{let ask,t;const fin=this.done=e=>{clearInterval(ask);clearTimeout(t);this.done=null;e?j(e):r(this.id)};let n=0;const hello=()=>({i:this.me,to:0,n:0});
+  ask=setInterval(()=>{const u=pub(this.root+'h',hello());this.rs.forEach(q=>q.send(u));const c=this.dcTry;if(c&&c.open)try{c.send(hello())}catch{}},350);
+  this.direct(undefined,p=>{const c=this.dcTry=p.connect(PRE+this.code,{reliable:true});c.on('data',d=>this.got(d,-1,c));c.on('error',()=>{});c.on('open',()=>{const l=[...this.links.values()][0];if(l)l.dc=c})});
+  t=setTimeout(()=>fin(Error(this.up?`No crew answered to ${this.code}. Check the code, and that the host still has the game open.`:'Could not reach any of the online routes. Check your internet, or try another network.')),25000)})}
+ send(d,to){for(const l of this.links.values())if(to==null||l.pid==to)l.put(d)}
+ info(){const L=[...this.links.values()];return{relays:this.up,of:this.rs.length,direct:L.some(l=>l.direct),lat:L.length?Math.round(L.reduce((a,l)=>a+l.lat,0)/L.length):0}}
+ close(){this.shut=true;clearInterval(this.iv);this.done=null;this.rs.forEach(r=>r.close());try{this.peer&&this.peer.destroy()}catch{}this.left=()=>{};this.on=()=>{}}}

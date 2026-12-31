@@ -1,5 +1,5 @@
 // Paperwork: every menu is a form, slip or key tag from Marrow & Finch
-import * as D from './data.js';import {DEVN,NIGHT,SGN} from './game.js';import {S} from './audio.js';import {roomAt} from './house.js';import {ic} from './icons.js';import {face} from './tex.js';
+import * as D from './data.js';import {DEVN,NIGHT,SGN} from './game.js?v=5';import {S} from './audio.js';import {roomAt} from './house.js';import {ic} from './icons.js';import {face} from './tex.js';
 const mug={},shot=t=>mug[t]||(mug[t]=face(t).userData.c.toDataURL());const DS={damp:'damp',fork:'fork',flame:'lantern',voice:'reel',print:'plate',step:'dust'};
 export const grade=e=>{let i=0;while(i<D.GRADES.length-1&&e>=D.GRADES[i+1][1])i++;return i};
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -39,9 +39,10 @@ export class UI{
  // online
  a_online(){const s=this.m.save;this.show(this.form('Bring a crew',`<p>Up to four people. One hosts, everyone else types the code.</p><p><label for="nm">Your name</label><input class="in" id="nm" maxlength="12" value="${E(s.name)}"></p><div class="row" style="margin:14px 0"><button class="btn" data-a="host">Host a crew</button></div><h3>Or join one</h3><div class="row"><input class="in code" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Crew code"><button class="btn" data-a="join">Join</button></div><p id="ne" style="color:var(--red);font-weight:700;margin-top:12px" aria-live="polite"></p>`,{c:'sm',xt:'Back'}),'menu');$('nm').oninput=e=>{s.name=e.target.value;this.m.store()}}
  err(t){const e=$('ne');if(e)e.textContent=t}
- a_host(){this.err('Opening a line...');this.m.hostNet()}a_join(){const v=$('cd').value;if(v.trim().length!=4)return this.err('Codes have four letters.');this.err('Calling...');this.m.joinNet(v)}
+ a_host(){this.err('Opening a line...');this.m.hostNet()}a_join(){const v=$('cd').value;if(v.trim().length!=4)return this.err('Codes have four letters.');this.err('Calling. This can take up to 25 seconds...');this.m.joinNet(v)}
  a_lobby(){this.lobby()}
- lobby(){const n=this.m.net;if(!n)return this.title();this.show(this.form('Crew',`<p>Crew code</p><p class="dial" style="text-align:left;color:var(--red)">${E(n.isHost?n.code:this.m.code)}</p><h3>On this job</h3><div class="hand">${this.m.roster.map(p=>`<div>${E(p.name)}${p.id==0?', host':''}</div>`).join('')}</div><div class="row" style="margin-top:16px">${n.isHost?'<button class="btn" data-a="jobs">Choose a job</button>':'<p>Waiting for the host to choose a job.</p>'}</div>`,{c:'sm yel',xt:'Hang up',x:'hang'}),'lobby')}
+ lobby(){const n=this.m.net;if(!n)return this.title();this.show(this.form('Crew',`<p>Crew code</p><p class="dial" style="text-align:left;color:var(--red)">${E(n.isHost?n.code:this.m.code)}</p><p id="nst"></p><h3>On this job</h3><div class="hand">${this.m.roster.map(p=>`<div>${E(p.name)}${p.id==0?', host':''}</div>`).join('')}</div><div class="row" style="margin-top:16px">${n.isHost?'<button class="btn" data-a="jobs">Choose a job</button>':'<p>Waiting for the host to choose a job.</p>'}</div>`,{c:'sm yel',xt:'Hang up',x:'hang'}),'lobby')}
+ netLine(){const e=$('nst'),n=this.m.net;if(!e||!n)return;const i=n.info();e.textContent=(n.isHost&&this.m.roster.length<2?`Line open on ${i.relays} of ${i.of} routes. Waiting for your crew.`:`Connected ${i.direct?'directly':'through a relay'}${i.lat?', '+i.lat+' ms there and back':''}.`)}
  a_hang(){this.m.hang();this.title()}
  // case file
  signs(g){return`<div class="signs">${Object.entries(D.SIGNS).map(([k,n])=>`<button data-a="sign" data-v="${k}" class="${g.signs[k]?'y':g.not[k]?'n':''}">${n}<small>${D.SIGN_DEV[k]}</small>${ic(DS[k])}</button>`).join('')}</div>`}
