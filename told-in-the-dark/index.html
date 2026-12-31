@@ -363,7 +363,7 @@ function makeChar(o){const root=new THREE.Group(),sk='#'+o.skin,add=(par,G,x=0,y
 /* ---------- sound: all synthesised ---------- */
 /* one mix for the whole game, set by measuring every sound the way a phone speaker plays it (decibels) */
 const MIX={step:15,stair:7,open:11,creak:8,shut:9,slam:5,lock:6,click:5,box:10,tape:6,rustle:1,curtain:3,scrape:4,breath:7,gasp:9,inhale:9,exhale:5,pick:6,heart:3,snap:2,chain:1,thunder:4,hum:2,knock:2,flash:2,
- bell:-10,ring:-10,shower:-9,scream:2,sting:-1,pop:-3,beat:-1,dial:-2,beep:-5,found:-6,power:0,ktick:-14,kbell:-9,flip:-14,key:-16,buzz:-6,text:-10};
+ bell:-10,ring:-10,shower:-9,scream:2,sting:-1,pop:-3,beat:-1,dial:-2,beep:-5,found:-6,power:0,ktick:-14,flush:-10,kbell:-9,flip:-14,key:-16,buzz:-6,text:-10};
 const SCARES={sting:1,scream:1,slam:1,thunder:1,pop:1,low:1,flash:1};
 const LMIX={rain:-13.5,static:-13,siren:-5,chase:0,dread:0,micro:0,crickets:0,wash:0,room:-2,car:0};
 /* a car heard from the passenger seat: uneven engine firing through a heavy body, tires on asphalt, a little wind, seams in the road */
@@ -417,6 +417,7 @@ const SND={ctx:null,vol:.9,loops:{},want:{},
   case'box':N(o,500,1,t,.18,.7,'lowpass');N(o,1500,2,t+.05,.12,.18);break;
   case'tape':N(o,2600,2,t,.35,.4,'bandpass',1200);N(o,800,1,t+.4,.3,.35);break;
   case'rustle':for(let i=0;i<4;i++)N(o,3200,1,t+i*.09,.1,.14,'highpass');break;
+  case'flush':N(o,2600,1.2,t,.06,.5);N(o,700,.7,t+.05,1.5,.9,'lowpass');N(o,1500,.8,t+.1,1.3,.4);N(o,420,1.4,t+1.2,1.8,.55,'lowpass');for(let i=0;i<9;i++)T(o,170+Math.random()*150,t+1.3+i*.15,.1,.12);N(o,3300,3,t+2.4,3.2,.07);break;
   case'ktick':N(o,3400,8,t,.014,.3);N(o,1900,8,t+.12,.012,.2);break;
   case'kbell':for(let i=0;i<16;i++){T(o,2350,t+i*.062,.07,.16,'triangle');T(o,3710,t+i*.062,.05,.07,'sine')}break;
   case'flip':N(o,2200,4,t,.03,.35);N(o,1100,5,t+.05,.04,.3);break;
@@ -553,8 +554,8 @@ S.box('plain',10.9,.72,5.93,.2,.06,.2,{c:'#b9a888'});S.box('note',11.12,.721,5.9
 S.box('grain',8.0,1.3,4.72,.44,.56,.03,{c:W3}).box('plain',8.0,1.34,4.738,.36,.48,.01,{c:'#5a6660'});
 S.box('carpet',10.6,.004,5.4,5.6,.01,.7,{c:'#8a4a40',s:.8});
 /* bath */
-S.box('plain',6.52,0,1.12,.8,.55,1.9,{c:'#d0d2ca'}).box('plain',6.52,.5,1.12,.62,.06,1.7,{c:'#8f9690'});solid(6.52,1.12,.84,1.95);S.box('metal',6.93,2.0,1.12,.025,.025,1.95);
-S.box('plain',8.1,0,1.1,.42,.4,.36,{c:'#d5d6cf'}).box('plain',8.32,.38,1.1,.17,.4,.42,{c:'#d5d6cf'}).box('plain',8.05,.4,1.1,.46,.04,.38,{c:'#e2e2da'});solid(8.15,1.1,.6,.44);
+S.box('plain',6.52,0,1.12,.78,.16,1.88,{c:'#d0d2ca'});for(const s of[-1,1])S.box('plain',6.52+s*.355,0,1.12,.09,.55,1.9,{c:'#d0d2ca'}).box('plain',6.52,0,1.12+s*.9,.8,.55,.1,{c:'#d0d2ca'});S.box('metal',6.075,.72,1.68,.05,.07,.09,{c:'#c4c8ca'}).box('metal',6.16,.74,1.68,.17,.045,.05,{c:'#c4c8ca'}).box('metal',6.235,.69,1.68,.04,.06,.045,{c:'#c4c8ca'});for(const s of[-1,1])S.box('metal',6.09,.86,1.68+s*.12,.07,.028,.028,{c:'#aeb2b4'}).box('metal',6.13,.835,1.68+s*.12,.03,.078,.024,{c:'#c4c8ca'}).box('metal',6.13,.862,1.68+s*.12,.03,.024,.078,{c:'#c4c8ca'}).box('plain',6.148,.864,1.68+s*.12,.006,.02,.02,{c:s>0?'#b8443a':'#3a6ab0'});cyl(S,'metal',6.52,.16,.36,.035,.006,{c:'#8a8e90',sides:10});S.box('metal',6.52,1.0,.075,.02,.95,.02,{c:'#c4c8ca'}).box('metal',6.52,1.93,.13,.02,.02,.13,{c:'#c4c8ca'}).box('metal',6.52,1.88,.2,.09,.05,.09,{c:'#c4c8ca'});solid(6.52,1.12,.84,1.95);S.box('metal',6.93,2.0,1.12,.025,.025,1.95);
+S.box('plain',8.1,0,1.1,.42,.4,.36,{c:'#d5d6cf'}).box('plain',8.32,.38,1.1,.17,.4,.42,{c:'#d5d6cf'});for(const s of[-1,1])S.box('plain',8.05,.4,1.1+s*.165,.4,.035,.05,{c:'#e2e2da'});S.box('plain',7.865,.4,1.1,.05,.035,.37,{c:'#e2e2da'}).box('plain',8.225,.4,1.1,.05,.035,.37,{c:'#e2e2da'}).box('plain',8.05,.4,1.1,.32,.006,.29,{c:'#5f7076'}).box('plain',8.212,.43,1.1,.02,.42,.36,{c:'#eceae0'});for(const s of[-1,1])S.box('plain',8.188,.43,1.1+s*.15,.022,.4,.055,{c:'#d2cfc0'});S.box('plain',8.188,.79,1.1,.022,.055,.35,{c:'#d2cfc0'}).box('plain',8.188,.43,1.1,.022,.04,.35,{c:'#d2cfc0'}).box('metal',8.222,.69,.95,.03,.03,.03,{c:'#c4c8ca'}).box('metal',8.21,.685,.985,.016,.022,.09,{c:'#c4c8ca'});solid(8.15,1.1,.6,.44);
 S.box('grain',6.34,0,3.2,.44,.8,.7,{c:'#93a19c'}).box('plain',6.34,.8,3.2,.48,.05,.74,{c:'#d8d8d0'}).box('plain',6.34,.845,3.2,.3,.01,.4,{c:'#a9aca6'}).box('metal',6.18,.85,3.2,.04,.16,.04);solid(6.34,3.2,.48,.76);S.box('metal',6.115,1.15,3.2,.03,.8,.62).box('plain',6.135,1.19,3.2,.01,.72,.54,{c:'#7d8c90'});
 /* mom's room */
 const bed=(x,z,w,q)=>{S.box('grain',x,0,z,2.05,.28,w,{c:W3}).soft('fabric',x,.26,z,2.0,.24,w-.04,{c:'#d8d0c2',r:.07,puff:.01}).box('grain',x+1.03,0,z,.07,1.05,w+.08,{c:W3});S.soft(q[0],x-.35,.19,z,1.4,.36,w+.08,{c:q[1],s:.6,r:.075,puff:.018});solid(x,z,2.1,w+.05)};
@@ -813,7 +814,7 @@ it('cal',5.85,1.6,3.7,()=>'Look',say('June. Mom drew a line through the 11th, 12
 it('news',42.1,1.2,1.2,()=>G.shelfOpen?'Read':null,say('THIRD STUDENT STILL MISSING. Nineteen. Home for the summer. The date is from last June.'));
 it('coat',8.25,1.2,9.7,()=>'Look',say("Mom's old coat. The pockets have been turned out."));
 it('stove',5.45,.9,.7,()=>'Look',say('The clock blinks 12:00. It always blinks 12:00.'));
-it('toilet',8.1,.6,1.1,()=>'Look',say('The seat is up. Just me and Mom here, and the seat is up.'));
+let flushT=-99,seatSeen=0;it('toilet',8.1,.65,1.1,()=>G.time<flushT+7&&G.time>=flushT?null:!G.hunt&&!seatSeen?'Look':'Flush',()=>{if(!G.hunt&&!seatSeen){seatSeen=1;say('The seat is up. Just me and Mom here, and the seat is up.')();return}flushT=G.time;SND.play('flush',{x:8.1,z:1.1},2.2);if(G.hunt)lureAdd({k:'f',x:7.62,z:1.35,sx:8.1,sz:1.1,at:G.time+.8,n:0})});
 it('window1',3,1.5,10.9,()=>null);it('wkit',4,1.6,.2,()=>null);it('wmys',11.2,1.5,10.8,()=>null);
 curtains.forEach((c,i)=>it('cur'+i,c.x,1.55,c.z,()=>c.t>.5?'Open curtain':'Close curtain',()=>{const op=c.t>.5;c.set(op?0:1);noise(c.x,c.z,G.crouch?1:2.2);if(op&&c.d.ln==11&&c.x<6)think(G.winMsg||'The street. One light. Nobody.')}));
 it('trashcan',9.6,.8,16.6,()=>null);it('chainback',1.2,1,.1,()=>null);it('frontlock',7.25,1.25,10.9,()=>null);it('mombed',12.5,.6,2.3,()=>null);it('basket',10.6,.4,.6,()=>null);
@@ -993,7 +994,7 @@ function watchCine(dt){const on=!!G.cine&&G.mode=='play';if(on&&!G.cineK){G.cine
 async function skipCine(){if(G.ff||!G.cine)return;G.ff=true;for(let i=0;i<5000&&G.cine&&G.mode=='play';i++){if(dlg)dlg.t=99;tick(.05);if(dlg)advance();for(let k=0;k<6;k++)await null}G.ff=false;G.shake=0}
 let lockMouse=()=>{},noLock=false,waitKey=null;
 /* sound captions: what you would have heard, and from where */
-const CAP={kbell:'The kitchen timer rings',buzz:'A phone buzzes',text:'Your phone: new message',step:'Footsteps',creak:'Something creaks',open:'A door opens',shut:'A door shuts',slam:'A loud slam',hum:'Someone is humming',scrape:'Something scrapes',knock:'Knocking',lock:'A lock clicks',chain:'A chain rattles',snap:'Metal snaps',tape:'Tape rips',rustle:'Rustling',ring:'Phone rings',dial:'Dialing',bell:'Doorbell',beep:'Beeping',thunder:'Thunder',power:'The power cuts out',poweron:'The power comes back',curtain:'A curtain slides',shower:'Water running',breath:'Breathing',gasp:'You gasp for air',scream:'A scream',low:'A deep, low sound',stair:'Footsteps on the stairs',engine:'Car engine'},LCAP={car:'Car engine',crickets:'Crickets',rain:'Heavy rain',siren:'Police siren',static:'TV static',wash:'Washing machine running',micro:'Microwave humming',chase:'He is running at you'},CREACH={buzz:13,step:11,hum:13,breath:6,rustle:8,lock:12,curtain:12,open:14,shut:14,creak:16,scrape:14};
+const CAP={flush:'The toilet flushes',kbell:'The kitchen timer rings',buzz:'A phone buzzes',text:'Your phone: new message',step:'Footsteps',creak:'Something creaks',open:'A door opens',shut:'A door shuts',slam:'A loud slam',hum:'Someone is humming',scrape:'Something scrapes',knock:'Knocking',lock:'A lock clicks',chain:'A chain rattles',snap:'Metal snaps',tape:'Tape rips',rustle:'Rustling',ring:'Phone rings',dial:'Dialing',bell:'Doorbell',beep:'Beeping',thunder:'Thunder',power:'The power cuts out',poweron:'The power comes back',curtain:'A curtain slides',shower:'Water running',breath:'Breathing',gasp:'You gasp for air',scream:'A scream',low:'A deep, low sound',stair:'Footsteps on the stairs',engine:'Car engine'},LCAP={car:'Car engine',crickets:'Crickets',rain:'Heavy rain',siren:'Police siren',static:'TV static',wash:'Washing machine running',micro:'Microwave humming',chase:'He is running at you'},CREACH={buzz:13,step:11,hum:13,breath:6,rustle:8,lock:12,curtain:12,open:14,shut:14,creak:16,scrape:14};
 let CAPS=[];
 function capt(n,p,g,txt){if(G.mode!='play')return;const t=txt||CAP[n];if(!t||(n=='step'||n=='breath')&&!p)return;
  if(p&&(n=='open'||n=='shut'||n=='curtain'||n=='lock')&&G.time-(G.useT??-9)<.35&&Math.hypot(p.x-P.x,p.z-P.z)<2.6)return;
@@ -1109,14 +1110,15 @@ const cellNew=()=>CE.ms.filter(m=>!m.read).length+(CE.newPic?1:0),cellCan=()=>CE
 /* ---------- decoys for the last night: a wind-up kitchen timer, and an old phone you can leave ringing somewhere ---------- */
 let LURE=[],winds=0;
 const ktimer=add(new Geo().loft('plain',[[.058,.002,.002],[.056,.03,.03],[.034,.043,.043],[.004,.04,.04],[0,.002,.002]],{c:'#a8322a',sides:14}).box('plain',0,.022,.0415,.05,.014,.004,{c:'#ece6d4'})),oldPhone=add(new Geo().box('plain',0,0,0,.055,.022,.115,{c:'#3a4650'}).box('plain',0,.021,-.022,.04,.004,.045,{c:'#1a2420'})),oldGlow=add(new Geo().box('plain',0,.024,-.022,.04,.004,.045,{c:'#b8f0c0',g:1}));ktimer.position.set(3.36,.93,.72);ktimer.scale.setScalar(1.35);oldPhone.visible=oldGlow.visible=false;
-function lureReset(){LURE=[];winds=0;CE.old=false;oldPhone.visible=oldGlow.visible=false}
+function lureReset(){flushT=-99;seatSeen=0;LURE=[];winds=0;CE.old=false;oldPhone.visible=oldGlow.visible=false}
 it('ktimer',3.36,1.0,.72,()=>G.hunt&&!G.dead?LURE.some(l=>l.k=='t')?null:winds<2?'Wind kitchen timer':null:null,()=>{if(winds>=2||LURE.some(l=>l.k=='t'))return;winds++;SND.play('scrape',{x:3,z:.5},.25);LURE.push({k:'t',x:3.36,z:1.15,sx:3.36,sz:.7,at:G.time+12,n:0});think(winds<2?'Twelve seconds. Move.':'The spring is going. That was the last time.',2.4)});
+const lureAdd=l=>LURE.push(l);
 function dropOld(){CE.old=false;const fx=-Math.sin(P.yaw)*.45,fz=-Math.cos(P.yaw)*.45,ok=freeLine(P.x,P.z,P.x+fx,P.z+fz),x=P.x+(ok?fx:0),z=P.z+(ok?fz:0);oldPhone.position.set(x,.012,z);oldPhone.rotation.y=P.yaw+.4;oldGlow.position.copy(oldPhone.position);oldGlow.rotation.y=oldPhone.rotation.y;oldPhone.visible=true;SND.play('key');LURE.push({k:'p',x,z,sx:x,sz:z,at:G.time+10,n:0});think('Alarm set. Ten seconds. Go.',2.4)}
 /* the sound pulls him from anywhere in the house. If he already has eyes on you it does nothing */
 function lureTick(dt){for(const l of LURE){if(!G.hunt||G.dead)continue;const on=G.time>=l.at&&G.time>=(G.graceT||0);if(!on){if(l.k=='t'&&(l.n-=dt)<=0){l.n=.5;SND.play('ktick',{x:l.sx,z:l.sz},1)}continue}
-  if(!l.end){l.end=G.time+16;l.n=0}if((l.n-=dt)<=0){l.n=l.k=='t'?1.05:1.5;heard(l.k=='t'?'kbell':'ring',{x:l.sx,z:l.sz},l.k=='t'?1.6:1.5)}if(l.k=='p')oldGlow.visible=true;
+  if(!l.end){l.end=G.time+(l.k=='f'?9:16);l.n=0}if(l.k!='f'&&(l.n-=dt)<=0){l.n=l.k=='t'?1.05:1.5;heard(l.k=='t'?'kbell':'ring',{x:l.sx,z:l.sz},l.k=='t'?1.6:1.5)}if(l.k=='p')oldGlow.visible=true;
   if(man.on&&man.trans<=0&&!['chase','stun','idle','go'].includes(man.state)){if(!l.got||man.state!='look'){l.got=true;man.state='look';man.see=0}man.tx=l.x;man.tz=l.z;man.wait=0;if(zone(man.x)==zone(l.x)&&Math.hypot(man.x-l.x,man.z-l.z)<.85){l.end=0;l.off=true;man.wait=3.5}}
-  if(l.off||G.time>l.end){l.off=true;if(l.k=='p')oldGlow.visible=false;SND.play('key',{x:l.sx,z:l.sz},1.5)}}
+  if(l.off||G.time>l.end){l.off=true;if(l.k=='p')oldGlow.visible=false;if(l.k!='f')SND.play('key',{x:l.sx,z:l.sz},1.5)}}
  LURE=LURE.filter(l=>!l.off)}
 function cellOpen(v){if(v&&CE.old&&G.hunt&&G.mode=='play'){if(!G.lock&&!G.hidden&&!G.strug&&!G.dead)dropOld();return}if(v==CE.open)return;if(v&&!cellCan()){if(G.mode=='play'&&!CE.on&&CE.his&&!G.lock)think("He's got my phone.",1.8);return}CE.open=v;SND.play('flip');if(v){CE.v='home';CE.i=0;CE.q=[];IN.reset&&IN.reset();cellDraw()}const e=$('cell');e.classList.toggle('up',v);e.setAttribute('aria-hidden',!v);document.body.classList.toggle('celling',v)}
 const HOMEV=()=>[['list',`Messages${CE.ms.some(m=>!m.read)?` (${CE.ms.filter(m=>!m.read).length} new)`:''}`],['pics',`Pictures${CE.newPic?' (1 new)':''}`],['call','Call'],['x','Close']];
