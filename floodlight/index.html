@@ -990,7 +990,7 @@ const Snd = {
 };
 // ---------- online: one shared interface over two transports. Both ends keep sending their whole latest state. ----------
 // second route: a tiny MQTT client over secure web sockets, for networks that will not let two phones talk directly
-const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const RELAYS = window.RELAYS || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 class Relay {
   constructor(i, role, code, on) { this.i = i; this.url = RELAYS[i]; const T = 'sollidd/floodlight/2/' + code.toLowerCase() + '/'; this.tx = T + (role === 'h' ? 'h' : 'g'); this.rx = T + (role === 'h' ? 'g' : 'h'); this.on = on; this.up = false; this.dead = false; this.tries = 0; this.go(); }
   str(t) { const b = new TextEncoder().encode(t); return [b.length >> 8, b.length & 255, ...b]; }
